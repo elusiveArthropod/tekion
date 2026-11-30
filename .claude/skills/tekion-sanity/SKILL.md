@@ -74,7 +74,7 @@ Each agent prompt must contain, verbatim: the base URL, the cookie file path (an
 1. Run the procedure, using `scripts/ua_probe.mjs` for browser steps and `scripts/ua_api.sh` for API calls, both with the cookie file (`scripts/ua_api_hdr.sh` with the token file only if the verification step fell back to it; `references/platform-api.md` has the verified calls).
 2. Decide PASS / FAIL / AUTH_EXPIRED / SKIPPED strictly by the criteria.
 3. Update the state file (`sanity_state.py ... set <check> <status> "<note>" --evidence <url>`).
-4. Post its result as a thread reply using the format in `references/slack-templates.md`, with a screenshot uploaded on FAIL.
+4. Post its result as a thread reply using the format in `references/slack-templates.md`: headline, one verdict sentence, **What ran** as a numbered list (or a step table when the steps share a shape), **Verified** bullets, evidence line, `---`. Never one paragraph. Screenshot uploaded on FAIL.
 5. Return a short report: status, note, evidence paths, anything it created and whether it was deleted, and any selector or API detail it had to discover (so it can be recorded in `references/platform-api.md`).
 
 Mark each check RUNNING in the state file as you launch it.
