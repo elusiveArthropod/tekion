@@ -66,6 +66,34 @@ The API token expired at step "poll experiment runs".
 ---
 ```
 
+NOT_COMPLETED (posted the moment a budget expires, or 15 min after a cookie expiry with no new cookie):
+
+```
+⏱️ **SB — NOT COMPLETED**
+
+Exceeded the 60 min build limit. The build was still at "Creating pages (9/17)" when time ran out.
+This is not a platform failure verdict: the test did not finish.
+
+**Session** [observability session](https://…)
+**Next** check the session manually, or re-run SB alone with a longer limit.
+
+---
+```
+
+BLOCKED (something outside the platform could not be reached):
+
+```
+🚫 **SB-APP — BLOCKED**
+
+Cannot access the application URL from the sanity environment.
+
+**URL** https://e-6a12…-finance.toc.tekioncloud.xyz
+**Needs** allow-listing with Tekion DevOps for the sanity runner, then re-run SB-APP.
+Publish and the application user were completed; login was not tested.
+
+---
+```
+
 SKIPPED:
 
 ```
