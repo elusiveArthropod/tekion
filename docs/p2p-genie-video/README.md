@@ -15,3 +15,6 @@ Slack screens use demo data (Acme Cloud Svcs, invoice 2400187), not client recor
   "Now let me fetch the approval log details for this bill." was cropped out of `slack_a.png`.
 - Ticket numbers: 23/day (last 3 months, from Finance); ~500/month and ~1,500/3 months assume working days.
 - Build: `python3 build3.py` -> `p2p3.html`; `node render3.js all <dir>`; mux with `voiceover-v2.wav`.
+
+## v2 light (`p2p-genie-golive-v2-light.mp4`)
+Same timeline and voice as v2; `light.css` appended to `p2p3.html` -> `p2p3l.html`, rendered with `render3l.js`. Slack windows stay dark (real screenshot is dark mode).
