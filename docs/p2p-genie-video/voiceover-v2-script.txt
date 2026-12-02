@@ -1,0 +1,11 @@
+Meet P-to-P Genie, now live for Tekion Finance.
+Every day, the AP Helpdesk gets around twenty-three new tickets. That's about five hundred a month.
+Many are routine questions: invoice status, P.O. status, Zip approvals. And each one means a manual lookup.
+Now, you just ask P-to-P Genie, right in Slack.
+And in seconds, you get the full picture: the status, the amount, the due date, and exactly whose approval it's waiting on.
+Under the hood, Genie writes the query live for every question. No fixed reports.
+And before it runs, role-based access adds filters, so each person only sees the data they're allowed to.
+Not the answer you needed? One click raises it to the Finance team.
+With the full conversation attached, so there's no back and forth.
+A hundred and eighty plus approvers and P.O. owners can now self-serve, and the AP team gets its time back.
+Ask P-to-P Genie first.
