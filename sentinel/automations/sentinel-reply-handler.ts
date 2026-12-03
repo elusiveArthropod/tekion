@@ -11,9 +11,9 @@ export default automation(
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_new_message", {
       triggerInputCondition: and(
-        // A plain new message only: Slack also sends app_mention (a duplicate of the same message),
-        // message_changed / message_deleted (subtype set), im_open and file events to this URL
-        eq(TRIGGER.event.type, "message"),
+        // The Slack app subscribes to app_mention only, so Slack sends an event just when someone tags @Sentinel
+        // (message.channels / message.groups would create a run for every message in every channel the bot is in)
+        eq(TRIGGER.event.type, "app_mention"),
         missing(TRIGGER.event.subtype),
         eq(TRIGGER.event.channel, "C0ALG4DKU72"),
         exists(TRIGGER.event.thread_ts),
@@ -58,7 +58,7 @@ export default automation(
         "def text = (ev.text ?: '').toString().replace('<@U0CLTELV78D>', '').trim().take(2000)",
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
         "// second guard against answering ourselves: never act on a bot's message, whatever the trigger condition says",
-        "def fromBot = (ev.bot_id != null && ev.bot_id.toString()) || user == 'U0CLTELV78D' || ev.subtype != null",
+        "def fromBot = (ev.bot_id != null && ev.bot_id.toString()) || user == 'U0CLTELV78D' || (ev.subtype != null && ev.subtype.toString())",
         "return [ours: issueId.length() > 0 && !fromBot, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
