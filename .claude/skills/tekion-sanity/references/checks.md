@@ -5,8 +5,9 @@ Each check is run by its own subagent, in parallel. `<base>` is the platform URL
 Common rules:
 
 - Browser steps use `scripts/ua_probe.mjs` and API calls use `scripts/ua_api.sh`, both with the browser session cookie. `scripts/ua_api_hdr.sh` with an `x-ua-at` token is the fallback only when the main session's verification step found the cookie refused by `/api/*`; the agent prompt says which applies.
-- Time budgets are hard. Exceeding one is FAIL with note "timed out after N min".
-- A login redirect or HTTP 401/403 at any step is AUTH_EXPIRED, not FAIL.
+- Time budgets are hard, and running out of one is **NOT_COMPLETED**, not FAIL: the platform was not proven broken, the test did not finish. The moment a budget expires, stop the check, set the status with the note "exceeded <N> min limit at step <k>: <what was still pending>", and post the NOT_COMPLETED reply in the thread (template in `slack-templates.md`). Do not wait for the final post to say it.
+- A login redirect or HTTP 401/403 at any step is AUTH_EXPIRED, not FAIL. Post the ⚠️ reply at once. If no fresh cookie arrives within 15 min, the check becomes NOT_COMPLETED with the note "cookie expired at step <k>, no new cookie within 15 min" and that is posted in the thread too.
+- A dependency outside the platform's control that stops a step (an application URL not reachable from the cloud container, an allow-list missing) is **BLOCKED**: post what could not be reached and what is needed, stop the check, and never report it as a platform failure.
 - Every created asset is named `sanity-<env>-<YYYYMMDD-HHMM>` so it can be found and deleted.
 - Evidence on FAIL: screenshot path, the error text, the session or run URL.
 - **Parallel session-trace monitor.** Every agent-driven check (SB, WFB, FDE-QA, FDE-CRUD) also watches that agent's observability sessions while it runs and for 2 minutes after: poll the sessions page every 60 s with `ua_probe.mjs` (`text` on the session list, then open any session started by this run), and read each trace for error status or text matching `error|exception|failed|timed out|rate limit`. An error trace in a session this run created is a FAIL for that check with the trace URL as evidence, even if the chat reply looked fine. Error traces in sessions this run did not create are reported in the check's note as "other sessions failing: <n>, e.g. <url>" and handed to ALERTS. Sessions pages:
@@ -66,6 +67,23 @@ PASS: build completed within budget, no error steps in the session trace, all ei
 FAIL: build did not complete, or any error step in the trace, or any functional assertion false. Note must say which, and whether each error is a known defect or new. The session URL is the primary evidence; an error step inside it is also a lead for ALERTS (same agent/knowledge/application may be failing elsewhere).
 
 Cost note: the fixed prompt took about 30 min and roughly 41M tokens on 26 Nov. That is per deploy, per tenant.
+
+## SB-APP: the built solution as an application user (runs after SB passes)
+
+Budget: 20 min. Launched by the main session only when SB reports PASS (built, trace clean, functional assertions passed); if SB is FAIL, NOT_COMPLETED or BLOCKED, SB-APP is SKIPPED with the note "solution not built". Uses the solution and interface ids from SB phase 3.
+
+1. **Publish.** Open the interface overview `<base>/p/0/interfaces/<id>/overview` (or the solution page) and use its Publish control (`button:has-text('Publish')`; **discover** any confirmation dialog or version step and record it). Verify the overview shows a published state and an **Application URL**. Record that URL. Screenshot.
+2. **Create an application-level user.** Open the app's own user management (**discover**: a Users / Roles / Members section under the interface settings, or the solution's user administration page; record the path). Create user `sanity-<stamp>@example.invalid` with a known password and the Requester role, or the first non-admin role the app has. Verify the user appears in the list.
+3. **Reach the application URL.** Open the Application URL from step 1 with `ua_probe.mjs` using an **empty cookie file** (the app has its own login; the platform cookie must not be sent). If the probe reports a tunnel or connection failure, DNS failure, or a gateway error before any page renders, the app host is not allow-listed for this container. Set **BLOCKED**, post the BLOCKED reply with the exact URL and "needs allow-listing with Tekion DevOps", and stop. Do not try other hosts or ports.
+4. **Log in as the application user.** On the app's login page (**discover** the fields; try `input[type=email]`, `input[name=username]`, `input[type=password]`, `button[type=submit]`), sign in with the user from step 2. Verify: the landing page renders without the platform shell, the user's name or role is visible, and the vendor list page shows the `sanity vendor` created by SB. Screenshot.
+5. **One write as that user.** Create a purchase request `sanity app request`, amount 50, against `sanity vendor`; it appears in the list with status Submitted.
+6. **Cleanup.** Delete the application user; verify it is gone. The published app is removed when SB phase 3 cleanup deletes the interface and solution; if SB-APP runs after that cleanup, say so in the note and unpublish or delete the interface here.
+
+PASS: published, user created, URL reachable, login works, landing and vendor list render, the write succeeds, user deleted.
+FAIL: publish fails, user cannot be created, login refused for a valid user, pages do not render after login, or the write fails. Evidence: screenshots of the overview, the login attempt and the page after login, plus any error text.
+BLOCKED: step 3 unreachable. The thread reply must carry the URL so DevOps can allow-list it.
+NOT_COMPLETED: budget exceeded or cookie expired, per the common rules.
+SKIPPED: SB did not pass.
 
 ## FDE-UI: AI FDE copilot panel (the surface users actually see)
 

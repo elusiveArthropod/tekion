@@ -13,7 +13,7 @@ Hard rules:
 - **Post to Slack after every check finishes**, pass or fail, not at the end. The first post lists how many checks are running so the team always knows what is left if the cookie dies.
 - **Pass/fail is defined per check in `references/checks.md`.** Do not soften a FAIL because the failure "looks unrelated". Report it, classify it, let the human decide.
 - **Every FAIL carries evidence**: a session or run link, the exact error text in a code block, and a screenshot path or Slack upload. A FAIL with no evidence is not allowed.
-- **Cookie expiry is its own status (⚠️ AUTH_EXPIRED)**, never reported as a platform failure. When it happens, post what is left and ask the user for a fresh cookie, then resume only the unfinished checks.
+- **Cookie expiry is its own status (⚠️ AUTH_EXPIRED)**, never reported as a platform failure. When it happens, post what is left and ask the user for a fresh cookie, then resume only the unfinished checks. **A test that runs out of its time budget, or cannot reach something outside the platform, is posted in the thread immediately as ⏱️ NOT_COMPLETED or 🚫 BLOCKED**, naming the limit or the URL, so nobody mistakes silence for a pass.
 - **Clean up what you created** (solution, dataset, test cases, experiment) at the end, in Prod and Pre-prod alike. Report anything you could not delete.
 - The browser cookie (and a token, if one was needed) goes into a `chmod 600` file in the scratchpad and is passed by path. Never print it, never put it in Slack, never commit it.
 - Slack messages: no model names, no hedging. Status, evidence, next action.
@@ -53,7 +53,7 @@ The probe must exit 0 (exit 2 is a login redirect: the cookie is dead, say so an
 
 ```
 python3 .claude/skills/tekion-sanity/scripts/sanity_state.py <scratchpad>/sanity/state.json init \
-  --env "<ENV>" --base-url <base> --checks "SB,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS" --window-min <N>
+  --env "<ENV>" --base-url <base> --checks "SB,SB-APP,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS" --window-min <N>
 python3 .claude/skills/tekion-sanity/scripts/sanity_state.py <scratchpad>/sanity/state.json render --plan
 ```
 
@@ -74,7 +74,7 @@ Each agent prompt must contain, verbatim: the base URL, the cookie file path (an
 1. Run the procedure, using `scripts/ua_probe.mjs` for browser steps and `scripts/ua_api.sh` for API calls, both with the cookie file (`scripts/ua_api_hdr.sh` with the token file only if the verification step fell back to it; `references/platform-api.md` has the verified calls).
 2. Decide PASS / FAIL / AUTH_EXPIRED / SKIPPED strictly by the criteria.
 3. Update the state file (`sanity_state.py ... set <check> <status> "<note>" --evidence <url>`).
-4. Post its result as a thread reply using the format in `references/slack-templates.md`, with a screenshot uploaded on FAIL.
+4. Post its result as a thread reply using the format in `references/slack-templates.md`: headline, one verdict sentence, **What ran** as a numbered list (or a step table when the steps share a shape), **Verified** bullets, evidence line, `---`. Never one paragraph. Screenshot uploaded on FAIL.
 5. Return a short report: status, note, evidence paths, anything it created and whether it was deleted, and any selector or API detail it had to discover (so it can be recorded in `references/platform-api.md`).
 
 Mark each check RUNNING in the state file as you launch it.
@@ -84,10 +84,11 @@ Mark each check RUNNING in the state file as you launch it.
 The alert channel is fed by an automation that posts failed runs **every 5 minutes**, so a failure caused by a product check shows up to 5 minutes after it happened. Right after launching, do the first ALERTS tick (procedure in `references/checks.md`), then call `ScheduleWakeup` with `delaySeconds` 300 and the prompt `continue tekion-sanity loop`. On every wakeup:
 
 1. Read `slack_read_channel` on the alert channel, messages with ts newer than `alert_since` and newer than the last one already recorded. For each **new** failed-run alert: open its thread, open the run link with `ua_probe.mjs`, extract the failing node and the error text, find the parent (which agent, knowledge base, application or connector the node belongs to), and judge whether it is plausibly caused by the deployment (new error signature, started after deploy time, touches the deployed component) or pre-existing noise. Post one thread reply per new failure in the results thread, format in the templates file, and append it to `state.json` under `alerts` as `{"ts": <slack ts>, "name": <automation>, "classification": "deployment-suspect" | "pre-existing" | "sanity-triggered" | "tbd"}` so the final post can count them. Do not re-report an alert already recorded.
-2. SB phase 2: poll the build session; when it is complete or past budget, launch the phase 3 agent (functional check, classification, cleanup).
-3. If a subagent finished (its result arrived), make sure its Slack post exists; if the agent crashed without posting, post the FAIL yourself with its error.
-4. If any check reported AUTH_EXPIRED: post the ⚠️ message listing remaining checks and ask the user in chat for a fresh cookie. On receiving it, overwrite the cookie file, verify it, relaunch only the unfinished checks.
-5. Schedule the next wakeup: 300 s while checks are running or the window is open; `noop: true` when nothing changed.
+2. SB phase 2: poll the build session; when it is complete or past budget, launch the phase 3 agent (functional check, classification, cleanup). When phase 3 reports PASS, launch the `SB-APP` agent (publish, application user, login through the app URL); on any other SB outcome set `SB-APP` to SKIPPED with "solution not built" and post that.
+3. Budgets: compare each RUNNING check's start time with its budget in `references/checks.md`. A check past its budget whose agent has not reported is NOT_COMPLETED: set it, post the ⏱️ reply naming the limit and the pending step, and do not wait for the agent. An agent that reports later cannot flip a NOT_COMPLETED back to PASS; its findings go into a follow-up reply.
+4. If a subagent finished (its result arrived), make sure its Slack post exists; if the agent crashed without posting, post the FAIL yourself with its error.
+5. If any check reported AUTH_EXPIRED: post the ⚠️ message listing remaining checks and ask the user in chat for a fresh cookie. On receiving it, overwrite the cookie file, verify it, relaunch only the unfinished checks.
+6. Schedule the next wakeup: 300 s while checks are running or the window is open; `noop: true` when nothing changed.
 
 The loop ends when **all** of:
 
@@ -107,7 +108,8 @@ Then `sanity_state.py ... render --final`, post it as the last thread reply (eac
 
 - ✅ all checks PASS and no new deployment-related alert: team goes to sleep.
 - ❌ any check FAIL: the on-call person reads the evidence and decides on rollback. This skill recommends, never rolls back.
-- ⚠️ AUTH_EXPIRED on some checks: not a platform verdict. Resume with a new cookie.
+- ⚠️ AUTH_EXPIRED on some checks: not a platform verdict. Resume with a new cookie; after 15 min without one the check is posted as ⏱️ NOT_COMPLETED.
+- ⏱️ NOT_COMPLETED or 🚫 BLOCKED: the test did not finish or could not reach something outside the platform. The thread reply says which limit or which URL. The verdict is INCOMPLETE, not FAILED, unless another check failed.
 - Pre-existing alert noise is reported as such, separately from deployment-related failures. Do not let it decide the verdict, but do not hide it either.
 
 ## Traps

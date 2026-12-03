@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run-state tracker for a Tekion sanity run. One JSON file per run, rendered for Slack.
 
-  sanity_state.py <state.json> init --env PRE-PROD --base-url URL --checks "SB,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS" [--window-min 60]
-  sanity_state.py <state.json> set  <check> <status> ["note"] [--evidence URL]   status: PENDING RUNNING PASS FAIL AUTH_EXPIRED SKIPPED  (times render in IST)
+  sanity_state.py <state.json> init --env PRE-PROD --base-url URL --checks "SB,SB-APP,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS" [--window-min 60]
+  sanity_state.py <state.json> set  <check> <status> ["note"] [--evidence URL]   status: PENDING RUNNING PASS FAIL AUTH_EXPIRED SKIPPED NOT_COMPLETED BLOCKED  (times render in IST)
   sanity_state.py <state.json> slack-ts <ts>          remember the Slack root post ts
   sanity_state.py <state.json> render [--plan|--progress|--final] [--max-chars 1500]
         print a Slack-formatted message; over --max-chars it is split on line boundaries into parts
@@ -12,10 +12,12 @@
 """
 import json, sys, argparse, datetime as dt
 
-TERMINAL = {"PASS", "FAIL", "SKIPPED"}
-ICON = {"PENDING": "⬜", "RUNNING": "⏳", "PASS": "✅", "FAIL": "❌", "AUTH_EXPIRED": "⚠️", "SKIPPED": "⏭️"}
+TERMINAL = {"PASS", "FAIL", "SKIPPED", "NOT_COMPLETED", "BLOCKED"}
+ICON = {"PENDING": "⬜", "RUNNING": "⏳", "PASS": "✅", "FAIL": "❌", "AUTH_EXPIRED": "⚠️", "SKIPPED": "⏭️",
+        "NOT_COMPLETED": "⏱️", "BLOCKED": "🚫"}
 LABEL = {
     "SB": "Solution Builder — new solution from the Solutions page, agent traces clean, 8 functional checks in the solution",
+    "SB-APP": "Solution app — publish, create an application user, log in through the app URL, app works",
     "WFB": "Workflow Builder agent — on a throwaway automation: explain it, add one node, remove it, traces clean",
     "FDE-UI": "AI FDE — copilot panel opens with conversation starters",
     "FDE-QA": "AI FDE — two platform how-to questions answered, traces clean",
@@ -72,7 +74,7 @@ def main():
     a = ap.parse_args()
 
     if a.cmd == "init":
-        checks = [c.strip() for c in (a.checks or "SB,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS").split(",") if c.strip()]
+        checks = [c.strip() for c in (a.checks or "SB,SB-APP,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS").split(",") if c.strip()]
         started_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         s = {"env": a.env, "base_url": a.base_url, "started": now(), "started_iso": started_iso,
              "alert_since": started_iso, "alert_since_slack_ts": f"{dt.datetime.now(dt.timezone.utc).timestamp():.6f}",
@@ -120,7 +122,9 @@ def main():
         else:
             done = sum(1 for v in checks.values() if v["status"] in TERMINAL)
             fails = [k for k, v in checks.items() if v["status"] == "FAIL"]
+            incomplete = [k for k, v in checks.items() if v["status"] in ("NOT_COMPLETED", "BLOCKED")]
             if fails: head = "❌ **SANITY FAILED"
+            elif done == len(checks) and incomplete: head = "⏱️ **SANITY INCOMPLETE"
             elif done == len(checks): head = "✅ **SANITY PASSED"
             else: head = "⏳ **SANITY IN PROGRESS"
             lines += [f"{head} — {s['env']}**", f"_{done}/{len(checks)} checks finished · {now()}_", ""]
@@ -130,7 +134,8 @@ def main():
                 sus = [x for x in s["alerts"] if x.get("classification") == "deployment-suspect"]
                 lines += ["", f"**Alert watch** {hhmm(s['alert_since'])} → {now()[-9:]} · {len(s['alerts'])} new failed run(s), {len(sus)} deployment-suspect",
                           "_Alerts from before this run were intentionally not read._"]
-                if rem: lines += ["", f"**Not completed** {', '.join(rem)}"]
+                if rem: lines += ["", f"**Still open** {', '.join(rem)}"]
+                if incomplete: lines += [f"**Not completed or blocked** {', '.join(incomplete)} — see their replies above for the reason"]
         lines += ["", "---"]
         parts = split_parts(lines, a.max_chars)
         if len(parts) == 1:
