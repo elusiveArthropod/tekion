@@ -58,6 +58,15 @@ export default automation(
       compile_static: false, captureStdOutput: false,
     });
 
+    // 2b. Runs already stored by the previous tick (the 6-minute window overlaps the 5-minute schedule by a minute);
+    //     the unique index on executionId would fail the whole bulk write on one duplicate, so they are dropped before it
+    const existing = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
+      object_type: "sentinel_failed_run",
+      numberOfRecordsToFetch: "MULTIPLE",
+      triggerInputCondition: isIn("properties_executionId", ids.result.executionIds),
+      page: { paginateBy: "OFFSET", limit: 1000, offset: 0 },
+    });
+
     // 3. The failed nodes of exactly those runs, with their error payloads
     const nodes = op("analytics_by_unifyapps", "analytics_by_unifyapps_query_reports", {
       entityType: "WORKFLOW_NODE_EXECUTION",
@@ -91,6 +100,7 @@ export default automation(
         runs: { type: "array", title: "Runs", items: { type: "object" } },
         nodes: { type: "array", title: "Nodes", items: { type: "object" } },
         now: { type: "integer", title: "Now" },
+        existing: { type: "array", title: "Existing", items: { type: "object" } },
       } },
       output: { type: "object", additionalProperties: false, properties: {
         rows: { type: "array", title: "Rows", items: { type: "object", properties: {
@@ -101,7 +111,7 @@ export default automation(
         } } },
         count: { type: "integer", title: "Count" }, runsWithoutNodes: { type: "integer", title: "Runs Without Nodes" },
       }, required: ["rows", "count", "runsWithoutNodes"] },
-      parameters: { runs: runs.objects.map((v) => ({ columns: v.columns })), nodes: nodes.objects.map((v) => ({ columns: v.columns })), now: RUN.currentTime },
+      parameters: { runs: runs.objects.map((v) => ({ columns: v.columns })), nodes: nodes.objects.map((v) => ({ columns: v.columns })), now: RUN.currentTime, existing: existing.objects },
       code: [
         "import groovy.json.JsonOutput",
         "def MAX = 16000, ENTRY_MAX = 4000, BASE = 'https://finance.toc.tekioncloud.xyz/p/0/automations/'",
@@ -133,8 +143,10 @@ export default automation(
         "    retryCount: (c.RETRY_COUNT instanceof Number) ? (c.RETRY_COUNT as Long).intValue() : 0, appName: asStr(c.CURRENT_NODE_APP_NAME),",
         "    resourceName: asStr(c.CURRENT_NODE_RESOURCE_NAME), connectionId: asStr(c.CURRENT_NODE_CONNECTION_ID), id: asStr(c.ID), payload: strip(o)]",
         "}",
+        "def E = (binding.hasVariable('existing') && existing instanceof List) ? existing : []",
+        "def stored = E.collect { x -> (x instanceof Map && x.properties instanceof Map) ? String.valueOf(x.properties.executionId) : '' }.findAll { it } as Set",
         "def out = []; def noNodes = 0",
-        "R.each { r -> def c = (r instanceof Map && r.columns instanceof Map) ? r.columns : [:]; def ex = asStr(c.ID); if (!ex) return",
+        "R.each { r -> def c = (r instanceof Map && r.columns instanceof Map) ? r.columns : [:]; def ex = asStr(c.ID); if (!ex || stored.contains(ex)) return",
         "  def g = byRun[ex]; def ordered = g ? g.nodes.sort(false) { a, b -> def ea = a.entryTime == null ? Long.MAX_VALUE : a.entryTime; def eb = b.entryTime == null ? Long.MAX_VALUE : b.entryTime; (ea == eb) ? (a.nodeId <=> b.nodeId) : (ea <=> eb) } : []",
         "  def primary = ordered ? ordered[0] : [nodeId: '', cls: 'RUN_FAILED', msg: 'run failed with no failed node row (' + asStr(c.STATUS) + ')', retryCount: 0, entryTime: null]",
         "  if (!ordered) noNodes++",
@@ -155,7 +167,7 @@ export default automation(
       compile_static: false, captureStdOutput: false,
     });
 
-    // 5. One bulk write; runs stored by the previous overlapping tick are rejected by the unique index and left untouched
+    // 5. One bulk write of the runs not stored yet
     op("storage_by_unifyapps", "storage_by_unifyapps_bulk_create_records", {
       useRawPayload: false,
       object_type: "sentinel_failed_run",
