@@ -95,7 +95,7 @@ export default automation(
         "def groups = [:]",
         "def keyOf = { r -> def p = r.properties; def cls = (p.exceptionClass ?: 'UNKNOWN').toString(); def n = norm((p.errorMessage ?: '').toString()); return [fp: p.automationId.toString() + '|' + (p.nodeId ?: '').toString() + '|' + cls + '|' + sha(n), cls: cls, n: n] }",
         "// A run whose executionId is some other run's parentExecutionId is a cascade parent: it joins the child's group.",
-        "def childOf = [:]; R.each { r -> def pe = r.properties.parentExecutionId?.toString(); if (pe && byExec[pe]) childOf[pe] = r }",
+        "def childOf = [:]; R.each { r -> def pe = r.properties.parentExecutionId?.toString(); if (pe && pe != r.properties.executionId?.toString() && byExec[pe]) childOf[pe] = r }",
         "R.each { r ->",
         "  def p = r.properties; def target = r; def isParent = false",
         "  def ex = p.executionId?.toString()",

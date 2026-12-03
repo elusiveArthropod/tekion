@@ -3,7 +3,7 @@ import { automation, schedule, op, RUN, and, eq, ne, isIn, stop } from "@ua/auto
 export default automation(
   {
     name: "sentinel · notifier",
-    description: "Sentinel Flow A step 1. Every 5 minutes: fetch the automation runs that FAILED in the last 6 minutes (deployed runs only: RUN_TIME_TYPE DEFAULT, so builder tests and in-memory agent runs stay out), fetch the failed nodes of exactly those runs for the error details, and store ONE Sentinel Failed Run record per run in one bulk write. A run already stored by the previous overlapping tick is rejected by the unique index on executionId and left untouched (skipUpdate). No Slack, no AI. Tag: alert-monitoring.",
+    description: "Sentinel Flow A step 1. Every 5 minutes: fetch the automation runs that FAILED in the last 10 minutes (deployed runs only: RUN_TIME_TYPE DEFAULT, so builder tests and in-memory agent runs stay out), fetch the failed nodes of exactly those runs for the error details, and store ONE Sentinel Failed Run record per run in one bulk write. Runs already stored by an earlier overlapping tick are skipped; a run whose failed-node rows are not indexed yet (under 3 minutes old) is left for the next tick. No Slack, no AI. Tag: alert-monitoring.",
     settings: { enableNodeLevelLogging: true, enableRunLogging: true, enableVariableLogging: true, route: { default: false, tierName: "global" } },
     trigger: schedule({ cron: "INTERVAL", sequential: false, interval: 5, frequency: "MINUTES" }),
   },
@@ -37,7 +37,7 @@ export default automation(
       ),
       page: { offset: 0, limit: 2000 },
       sorts: [{ field: "START_TIME", order: "DESC" }],
-      timeFilter: { since: `=SUM(${RUN.currentTime},-360000)`, until: RUN.currentTime },
+      timeFilter: { since: `=SUM(${RUN.currentTime},-600000)`, until: RUN.currentTime },
     });
 
     // 2. Their ids, as a list the next query can filter on
@@ -58,7 +58,7 @@ export default automation(
       compile_static: false, captureStdOutput: false,
     });
 
-    // 2b. Runs already stored by the previous tick (the 6-minute window overlaps the 5-minute schedule by a minute);
+    // 2b. Runs already stored by the previous tick (the 10-minute window overlaps the 5-minute schedule);
     //     the unique index on executionId would fail the whole bulk write on one duplicate, so they are dropped before it
     const existing = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
       object_type: "sentinel_failed_run",
@@ -149,7 +149,9 @@ export default automation(
         "R.each { r -> def c = (r instanceof Map && r.columns instanceof Map) ? r.columns : [:]; def ex = asStr(c.ID); if (!ex || stored.contains(ex)) return",
         "  def g = byRun[ex]; def ordered = g ? g.nodes.sort(false) { a, b -> def ea = a.entryTime == null ? Long.MAX_VALUE : a.entryTime; def eb = b.entryTime == null ? Long.MAX_VALUE : b.entryTime; (ea == eb) ? (a.nodeId <=> b.nodeId) : (ea <=> eb) } : []",
         "  def primary = ordered ? ordered[0] : [nodeId: '', cls: 'RUN_FAILED', msg: 'run failed with no failed node row (' + asStr(c.STATUS) + ')', retryCount: 0, entryTime: null]",
-        "  if (!ordered) noNodes++",
+        "  // node rows reach the report later than the run row: a run with none yet is left for the next tick (the 10-minute window still covers it)",
+        "  def endMs = num(c.END_TIME) ?: num(c.START_TIME) ?: 0L",
+        "  if (!ordered && nowMs - endMs < 180000L) { noNodes++; return }",
         "  def rc = 0; ordered.each { n -> if (n.retryCount > rc) rc = n.retryCount }",
         "  def entries = ordered.collect { n -> [nodeId: n.nodeId, currentNodeAppName: n.appName, currentNodeResourceName: n.resourceName, currentNodeConnectionId: n.connectionId, entryTime: n.entryTime, id: n.id, error: n.payload] }",
         "  def head = [executionId: ex, primaryNodeId: primary.nodeId, nodeCount: ordered.size(), runStatus: asStr(c.STATUS), runTimeType: asStr(c.RUN_TIME_TYPE), triggerType: asStr(c.TRIGGER_TYPE), workflowVersion: asStr(c.WORKFLOW_VERSION)]",
