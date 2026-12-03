@@ -83,17 +83,19 @@ export default automation(
           "def topLevel = (kind == 'new') || (kind == 'escalate') || (kind == 'reopen') || !hasThread",
           "def total = (p.totalCount ?: 0), since = (p.countSinceLastAck ?: 0)",
           "def err = ((p.sampleErrorMessage ?: '') as String).replace('`', \"'\").take(400)",
-          "def cls = (p.exceptionClass ?: '').toString()",
-          "def link = p.lastRunUrl ? ('<' + p.lastRunUrl + '|latest run>') : ''",
+          "def cls = (p.exceptionClass ?: '').toString(); if (cls && err.startsWith(cls)) err = err.substring(cls.length()).replaceFirst(/^[:\\s]+/, '')",
+          "def link = p.lastRunUrl ? ('<' + p.lastRunUrl + '|open run>') : ''",
           "def threadLink = hasThread ? ('<https://unifyapps.slack.com/archives/' + channel + '/p' + rootTs.replace('.', '') + '|thread>') : ''",
           "def sev = (p.severity ?: 'low').toString()",
           "def icon = kind == 'escalate' ? ':warning:' : (kind == 'reopen' ? ':rotating_light:' : ':red_circle:')",
           "def headline = kind == 'escalate' ? (icon + ' Still failing, no answer: ' + name) : (kind == 'reopen' ? (icon + ' Back after being fixed: ' + name) : (icon + ' ' + name + ' is failing'))",
-          "def body = '*Error:* `' + cls + '` ' + err + '\\n*Node:* ' + (p.nodeId ?: '?') + '  ·  *Seen:* ' + total + ' time' + (total == 1 ? '' : 's') + ' since ' + fmt(p.firstSeen) + '  ·  *Severity:* ' + sev + (link ? ('  ·  ' + link) : '') + '\\n*Owner:* ' + ownerTxt",
+          "def env = (C.environmentName ?: 'Finance pre-prod').toString()",
+          "def autoLink = p.automationId ? ('<https://finance.toc.tekioncloud.xyz/p/0/automations/' + p.automationId + '|' + name + '>') : name",
+          "def body = '• *Automation:* ' + autoLink + '\\n• *Environment:* ' + env + '\\n• *Error:* `' + cls + '` ' + err + '\\n• *Seen:* ' + total + ' time' + (total == 1 ? '' : 's') + ' since ' + fmt(p.firstSeen) + '\\n• *Severity:* ' + sev + (link ? ('\\n• *Latest run:* ' + link) : '') + '\\n• *Owner:* ' + ownerTxt",
           "if (kind == 'new') body += '\\n\\n' + product + ' is this expected? Pick one below, or reply in this thread.'",
           "if (kind == 'escalate') body += '\\n\\n' + product + ' ' + since + ' failures since the last answer' + (threadLink ? (' (' + threadLink + ')') : '') + '. Please give a fix date or mark it expected.'",
           "if (kind == 'reopen') body += '\\n\\n' + product + ' this was marked fixed and has failed again' + (threadLink ? (' (' + threadLink + ')') : '') + '.'",
-          "def note = kind == 'repeat' ? ('Seen again: ' + total + ' total, ' + since + ' since the last answer. ' + link) : (kind == 'escalate' ? ('Escalated: ' + since + ' failures without an answer.') : (kind == 'reopen' ? 'Reopened: failing again after being marked fixed.' : ''))",
+          "def note = kind == 'repeat' ? ('Seen again: ' + total + ' total, ' + since + ' since the last answer. ' + (link ? ('Latest run: ' + link) : '')) : (kind == 'escalate' ? ('Escalated: ' + since + ' failures without an answer.') : (kind == 'reopen' ? 'Reopened: failing again after being marked fixed.' : ''))",
           "def newState = (p.state ?: 'new').toString(); if (kind == 'new' && newState in ['new','pending_agent']) newState = 'triaging'",
           "def recordKind = [new: 'issue', repeat: 'repeat', escalate: 'escalation', reopen: 'reopen'][kind] ?: 'note'",
           "return [channel: channel, issueId: I.id.toString(), postKind: kind, topLevel: topLevel, hasThread: hasThread, threadTs: rootTs, headline: headline, body: body, threadNote: note, fallback: headline, recordKind: recordKind, newState: newState, shadow: (C.shadowMode ?: 'false') == 'true', now: System.currentTimeMillis()]",
@@ -109,6 +111,8 @@ export default automation(
             channel: msg.result.channel,
             text: msg.result.fallback,
             blockInputType: "blockList",
+            unfurl_links: false,
+            unfurl_media: false,
             blocks: [
               { type: "header", text: { type: "plain_text", text: msg.result.headline, emoji: true } },
               { type: "section", text: { type: "mrkdwn", text: msg.result.body } },
@@ -145,7 +149,7 @@ export default automation(
           } else {
             // Escalation or reopen: also note it in the original thread
             op("slack", "slack_post_message_in_channel", {
-              channel: msg.result.channel, messageType: "text", text: msg.result.threadNote, thread_ts: msg.result.threadTs,
+              channel: msg.result.channel, messageType: "text", text: msg.result.threadNote, thread_ts: msg.result.threadTs, unfurl_links: false, unfurl_media: false,
             }, { connectionId: SLACK, onError: "CONTINUE" });
             op("storage_by_unifyapps", "storage_by_unifyapps_update_record_fields_by_id", {
               object_type: "sentinel_issue",
@@ -159,7 +163,7 @@ export default automation(
         } else {
           // Repeat: thread reply only
           const reply = op("slack", "slack_post_message_in_channel", {
-            channel: msg.result.channel, messageType: "text", text: msg.result.threadNote, thread_ts: msg.result.threadTs,
+            channel: msg.result.channel, messageType: "text", text: msg.result.threadNote, thread_ts: msg.result.threadTs, unfurl_links: false, unfurl_media: false,
           }, { connectionId: SLACK });
           op("storage_by_unifyapps", "storage_by_unifyapps_create_record", {
             object_type: "sentinel_slack_post",
