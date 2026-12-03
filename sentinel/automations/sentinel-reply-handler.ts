@@ -1,4 +1,4 @@
-import { and, appEvent, automation, eq, exists, missing, ne, op, stop, TRIGGER } from "@ua/automations";
+import { and, appEvent, automation, contains, eq, exists, missing, ne, op, stop, TRIGGER } from "@ua/automations";
 
 const SLACK = "6b07126be1098f3f51e57be4";
 const SENTRY = "e_6b07c410f61bef41ade9150b";
@@ -7,7 +7,7 @@ const BOT_USER = "U0CLTELV78D";
 export default automation(
   {
     name: "sentinel · reply-handler",
-    description: "Sentinel Flow B (replies): when a person replies in a Sentinel thread in #sentinel-finance, hands the message to the Sentry agent with the Issue context and posts its answer back in the thread. Tag: alert-monitoring.",
+    description: "Sentinel Flow B (replies): when a person tags @Sentinel in a reply inside a Sentinel thread in #sentinel-finance, hands the message to the Sentry agent with the Issue context and posts its answer back in the thread. Tag: alert-monitoring.",
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_new_message", {
       triggerInputCondition: and(
@@ -15,6 +15,8 @@ export default automation(
         exists(TRIGGER.event.thread_ts),
         missing(TRIGGER.event.bot_id),
         ne(TRIGGER.event.user, BOT_USER),
+        // Only when someone tags the bot: Slack writes a mention as <@U0CLTELV78D> in the text
+        contains(TRIGGER.event.text, "<@U0CLTELV78D>"),
       ),
     }, { connectionId: SLACK }),
   },
@@ -49,7 +51,7 @@ export default automation(
         "if (!issueId && binding.hasVariable('byRoot') && byRoot instanceof List && byRoot && byRoot[0] instanceof Map) issueId = (byRoot[0].id ?: '').toString()",
         "def threadTs = (ev.thread_ts ?: '').toString()",
         "def user = (ev.user ?: '').toString()",
-        "def text = (ev.text ?: '').toString().take(2000)",
+        "def text = (ev.text ?: '').toString().replace('<@U0CLTELV78D>', '').trim().take(2000)",
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
         "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
