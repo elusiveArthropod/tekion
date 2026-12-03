@@ -57,7 +57,9 @@ export default automation(
         "def user = (ev.user ?: '').toString()",
         "def text = (ev.text ?: '').toString().replace('<@U0CLTELV78D>', '').trim().take(2000)",
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
-        "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
+        "// second guard against answering ourselves: never act on a bot's message, whatever the trigger condition says",
+        "def fromBot = (ev.bot_id != null && ev.bot_id.toString()) || user == 'U0CLTELV78D' || ev.subtype != null",
+        "return [ours: issueId.length() > 0 && !fromBot, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
