@@ -2,6 +2,7 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 
 def zone = ZoneId.of('Asia/Kolkata')
+def period = (binding.hasVariable('periodLabel') && periodLabel) ? periodLabel.toString() : 'last 24 hours'
 def rows = (records instanceof List ? records : []).collect { r -> (r instanceof Map && r.properties instanceof Map) ? r.properties : (r instanceof Map ? r : [:]) }
 long winStart = (start ?: 0).toString().toBigDecimal().longValue()
 long winEnd = (end ?: 0).toString().toBigDecimal().longValue()
@@ -20,7 +21,7 @@ def who = { r -> (r.askerName ?: r.askerEmail ?: r.slackUserId ?: 'Unknown').toS
 
 // Questions asked in the window (the user's own message time)
 def asked = rows.findAll { inWin(it.userThreadMessageTimestamp ?: it.headerThreadTs) }
-// Feedback clicked in the window (any question from the last 7 days)
+// Feedback clicked in the window (any question fetched)
 def fb = rows.findAll { (it.feedback in ['HELPFUL', 'NOT_HELPFUL']) && inWin(it.feedbackAtTs) }
 // Continue / Escalate clicked in the window
 def na = rows.findAll { (it.nextAction in ['CONTINUE', 'ESCALATED']) && inWin(it.nextActionAtTs) }
@@ -59,15 +60,15 @@ def row2 = { a, b -> '<tr><td style="' + td + '">' + a + '</td><td style="' + td
 
 def sb = new StringBuilder()
 sb.append('<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#111;">')
-sb.append('<p><b>P2P Text2SQL Assistant - Slack feedback, last 24 hours</b><br><span style="font-size:12px;color:#555;">' + esc(windowDisplay) + '</span></p>')
+sb.append('<p><b>P2P Text2SQL Assistant - Slack feedback, ' + esc(period) + '</b><br><span style="font-size:12px;color:#555;">' + esc(windowDisplay) + '</span></p>')
 if (nAsked == 0 && nFb == 0 && na.isEmpty()) {
-  sb.append('<p>No questions and no feedback in the last 24 hours.</p>')
+  sb.append('<p>No questions and no feedback (' + esc(period) + ').</p>')
 } else {
   sb.append('<table style="border-collapse:collapse;margin-bottom:14px;"><tr>')
   sb.append(card('Questions asked', nAsked, sessions + ' sessions, ' + users + ' users'))
   sb.append(card('Feedback received', nFb, helpful + ' helpful / ' + notHelpful + ' not helpful'))
   sb.append(card('Helpful', pct(helpful, nFb), 'of feedback received'))
-  sb.append(card('Escalated to Finance', escalated, 'in the last 24 hours'))
+  sb.append(card('Escalated to Finance', escalated, period))
   sb.append(card('Response rate', pct(askedRated, nAsked), askedRated + ' of ' + nAsked + ' new questions rated'))
   sb.append('</tr></table>')
 
@@ -105,8 +106,8 @@ if (nAsked == 0 && nFb == 0 && na.isEmpty()) {
 sb.append('<p style="font-size:11px;color:#777;">Source: p2p_feedback_collector. Questions are counted by when they were asked; feedback and next steps by when they were clicked, including clicks on questions from the previous 7 days.</p></div>')
 
 def subject = (nAsked == 0 && nFb == 0 && na.isEmpty()) ?
-  ('P2P Assistant feedback - last 24h to ' + dateDisplay + ': no activity') :
-  ('P2P Assistant feedback - last 24h to ' + dateDisplay + ': ' + nAsked + ' questions, ' + helpful + ' helpful / ' + notHelpful + ' not helpful, ' + escalated + ' escalated')
+  ('P2P Assistant feedback - ' + period + ' to ' + dateDisplay + ': no activity') :
+  ('P2P Assistant feedback - ' + period + ' to ' + dateDisplay + ': ' + nAsked + ' questions, ' + helpful + ' helpful / ' + notHelpful + ' not helpful, ' + escalated + ' escalated')
 
 result = [subject: subject.toString(), html: sb.toString(), questions: nAsked, sessions: sessions, users: users,
           helpful: helpful, notHelpful: notHelpful, pending: askedPending, continued: cont, escalated: escalated]

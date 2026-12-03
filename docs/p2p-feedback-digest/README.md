@@ -19,3 +19,20 @@ Risks: the Outlook connection belongs to another team (bizapps); if it is change
 
 ## 2026-11-20: last-24h window (draft v3)
 Questions are counted by the user's message time (`userThreadMessageTimestamp`), feedback by `feedbackAtTs`, Continue/Escalate by `nextActionAtTs`, all within the 24 hours before the run. Clicks on questions up to 7 days old are included. Previous definition: automation.before-24h.json.
+
+## Report period branch (2026-12-03, draft v5 = live v1)
+Flow: Schedule -> **Report settings** (`period` parameter) -> **Report period** branch -> Set period variables -> window -> fetch -> build -> Outlook.
+
+To change the period, open **Report settings** and set `period` to one of:
+| period | window | label in email |
+|---|---|---|
+| `LAST_24_HOURS` | 24 h | last 24 hours |
+| `LAST_7_DAYS` | 168 h | last 7 days |
+| `LAST_30_DAYS` | 720 h | last 30 days |
+| `LIFETIME` | all records | since go-live |
+Anything else falls through the branch default and uses 24 hours.
+Or edit a branch's condition / its "Set period" node (hours, label) directly.
+
+Schedule: the test deploy used a one-time cron (`31 11 3 12 *`). Set it to `0 9 * * *` (daily 09:00 IST)
+or `0 9 * * 1` (Mondays 09:00 IST) and deploy. Match the period: daily -> LAST_24_HOURS, weekly -> LAST_7_DAYS.
+Recipient: jrathod@tekion.com via the Outlook connection 6a797c338f64c9352064449a.
