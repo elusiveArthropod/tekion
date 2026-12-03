@@ -11,7 +11,7 @@ export default automation(
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_new_message", {
       triggerInputCondition: and(
-        eq(TRIGGER.event.channel, "C0CKNN7U4M9"),
+        eq(TRIGGER.event.channel, "C0ALG4DKU72"),
         exists(TRIGGER.event.thread_ts),
         missing(TRIGGER.event.bot_id),
         ne(TRIGGER.event.user, BOT_USER),
@@ -51,7 +51,7 @@ export default automation(
         "def user = (ev.user ?: '').toString()",
         "def text = (ev.text ?: '').toString().take(2000)",
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
-        "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0CKNN7U4M9').toString(), threadTs: threadTs, user: user, now: System.currentTimeMillis()]",
+        "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
