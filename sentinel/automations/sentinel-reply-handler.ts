@@ -11,6 +11,10 @@ export default automation(
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_new_message", {
       triggerInputCondition: and(
+        // A plain new message only: Slack also sends app_mention (a duplicate of the same message),
+        // message_changed / message_deleted (subtype set), im_open and file events to this URL
+        eq(TRIGGER.event.type, "message"),
+        missing(TRIGGER.event.subtype),
         eq(TRIGGER.event.channel, "C0ALG4DKU72"),
         exists(TRIGGER.event.thread_ts),
         missing(TRIGGER.event.bot_id),
@@ -40,8 +44,8 @@ export default automation(
       input: { type: "object", properties: { event: { type: "object", title: "Event" }, post: { type: "array", title: "Post", items: { type: "object" } }, byRoot: { type: "array", title: "By Root", items: { type: "object" } } } },
       output: { type: "object", additionalProperties: false, properties: {
         ours: { type: "boolean", title: "Ours" }, issueId: { type: "string", title: "Issue Id" }, query: { type: "string", title: "Query" }, session: { type: "string", title: "Session" },
-        channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, user: { type: "string", title: "User" }, now: { type: "integer", title: "Now" },
-      }, required: ["ours", "issueId", "query", "session", "channel", "threadTs", "user", "now"] },
+        channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, messageTs: { type: "string", title: "Message Ts" }, user: { type: "string", title: "User" }, now: { type: "integer", title: "Now" },
+      }, required: ["ours", "issueId", "query", "session", "channel", "threadTs", "messageTs", "user", "now"] },
       parameters: { event: t, post: post.objects, byRoot: byRoot.objects },
       code: [
         "def root = (binding.hasVariable('event') && event instanceof Map) ? event : [:]",
@@ -53,12 +57,14 @@ export default automation(
         "def user = (ev.user ?: '').toString()",
         "def text = (ev.text ?: '').toString().replace('<@U0CLTELV78D>', '').trim().take(2000)",
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
-        "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, user: user, now: System.currentTimeMillis()]",
+        "return [ours: issueId.length() > 0, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
 
     if (eq(ctx.result.ours, true)) {
+      // Seen: eyes on the person's message
+      op("slack", "slack_reactions_add", { channel: ctx.result.channel, timestamp: ctx.result.messageTs, name: "eyes" }, { connectionId: SLACK, onError: "CONTINUE" });
       // Ask Sentry
       const ans = op("ai_agents_by_unifyapps", "ai_agents_by_unifyapps_invoke_agent", {
         parameters: {
@@ -83,13 +89,15 @@ export default automation(
       });
       // Reply in the thread
       const reply = op("slack", "slack_post_message_in_channel", {
-        channel: ctx.result.channel, messageType: "text", thread_ts: ctx.result.threadTs,
+        channel: ctx.result.channel, messageType: "text", thread_ts: ctx.result.threadTs, unfurl_links: false, unfurl_media: false,
         text: last.result.text,
       }, { connectionId: SLACK });
       op("storage_by_unifyapps", "storage_by_unifyapps_create_record", {
         object_type: "sentinel_slack_post",
         record: { channelId: ctx.result.channel, ts: reply.ts, threadTs: ctx.result.threadTs, kind: "answer", issueId: ctx.result.issueId, postedBy: "agent", postedAt: ctx.result.now, text: last.result.text },
       }, { onError: "CONTINUE" });
+      // Answered: check mark on the person's message
+      op("slack", "slack_reactions_add", { channel: ctx.result.channel, timestamp: ctx.result.messageTs, name: "check" }, { connectionId: SLACK, onError: "CONTINUE" });
     }
     stop();
   },
