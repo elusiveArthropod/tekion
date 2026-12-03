@@ -72,7 +72,7 @@ export default automation(
               parameters: { issueId: m.result.issueId, answer: "known", reason: `button Known by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             // Ask for the link so the Issue can be tied to the task
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *known and tracked*. ${rec.recorded} Reply in this thread with the Atlas task link and I will attach it; without one I will ask again in 24 hours.` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> marked this *known and tracked*. ${rec.recorded} Tag @Sentinel in this thread with the Atlas task link and I will attach it.` }, { connectionId: SLACK });
             // 👀 on the post: being watched by someone
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "eyes" }, { connectionId: SLACK, onError: "CONTINUE" });
           },
@@ -85,7 +85,7 @@ export default automation(
             const rec = op("callables", "callables_call_automation", { automationId: RECORD_ANSWER, version: "-1", synchronous: true,
               parameters: { issueId: m.result.issueId, answer: "working", reason: `button Being worked on by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *being worked on*. ${rec.recorded} Reply with the date it should be fixed by (yyyy-mm-dd) to change that; if it still fails after the date I will come back here with the history.` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> marked this *being worked on*. ${rec.recorded} Tag @Sentinel with the date it should be fixed by (for example 10 Dec) to change it; if it still fails after that date I will come back here with the history.` }, { connectionId: SLACK });
             // 🚀 on the post: in progress
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "rocket" }, { connectionId: SLACK, onError: "CONTINUE" });
           },
@@ -98,7 +98,7 @@ export default automation(
             const rec = op("callables", "callables_call_automation", { automationId: RECORD_ANSWER, version: "-1", synchronous: true,
               parameters: { issueId: m.result.issueId, answer: "needs_devs", reason: `button Needs devs by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *needs devs*. ${rec.recorded} Reply with the Atlas task link once it exists and I will attach it; I will keep counting failures and come back if nothing moves.` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> marked this *needs devs*. ${rec.recorded} Tag @Sentinel with the Atlas task link once it exists and I will attach it; I keep counting failures and will escalate again if it keeps failing.` }, { connectionId: SLACK });
             // 🔥 on the post: real defect
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "fire" }, { connectionId: SLACK, onError: "CONTINUE" });
           },

@@ -1,4 +1,4 @@
-import { automation, callable, eq, op } from "@ua/automations";
+import { and, automation, callable, eq, op } from "@ua/automations";
 
 export default automation(
   {
@@ -70,7 +70,7 @@ export default automation(
         "if (key == 'working') { try { until = etaTxt ? java.time.LocalDate.parse(etaTxt.take(10)).atStartOfDay(java.time.ZoneId.of('Asia/Kolkata')).plusDays(1).toInstant().toEpochMilli() : 0L } catch (Exception e) { until = 0L }; if (!until) until = now + 3L*24*3600*1000 }",
         "switch (key) {",
         "  case 'expected': base.newState = 'suppressed'; base.suppressionType = 'expected'; base.suppressedUntil = 0L; base.knownType = 'expected'; base.writeKnown = true; base.resetCount = true; base.escalationLevel = 'L4'; base.recorded = 'Recorded as expected. This failure stays silent from now on' + (base.reason ? (' (reason: ' + base.reason + ')') : '') + '. Say \"not expected\" later to undo.'; break",
-        "  case 'known': base.newState = 'tracked'; base.knownType = 'known'; base.writeKnown = true; base.resetCount = true; base.escalationLevel = 'L4'; base.recorded = 'Recorded as known and tracked' + (base.atlasLink ? (' in ' + base.atlasLink) : ' (no Atlas link given; I will ask for one later)') + '.'; break",
+        "  case 'known': base.newState = 'tracked'; base.knownType = 'known'; base.writeKnown = true; base.resetCount = true; base.escalationLevel = 'L4'; base.recorded = 'Recorded as known and tracked' + (base.atlasLink ? (' in ' + base.atlasLink) : ' (no Atlas link given yet)') + '.'; break",
         "  case 'working': base.newState = 'suppressed'; base.suppressionType = 'eta'; base.suppressedUntil = until; base.knownType = 'working'; base.writeKnown = true; base.resetCount = true; base.escalationLevel = 'L4'; base.recorded = 'Recorded as being worked on. Silent until ' + java.time.Instant.ofEpochMilli(until).atZone(java.time.ZoneId.of('Asia/Kolkata')).toLocalDate().toString() + (etaTxt ? '' : ' (no date given, so 3 days)') + '; if it still fails after that I will come back with the history.'; break",
         "  case 'needs_devs': base.newState = 'tracked'; base.resetCount = true; base.escalationLevel = 'L1'; base.recorded = 'Recorded as needing devs' + (base.atlasLink ? (', tracked in ' + base.atlasLink) : '. No Atlas task yet: share the link when it exists') + '.'; break",
         "  case 'fixed': base.newState = 'resolved'; base.resetCount = true; base.escalationLevel = 'L0'; base.recorded = 'Recorded as fixed. If the same failure comes back I will reopen it.'; break",
@@ -107,6 +107,16 @@ export default automation(
           recordId: plan.result.issueId,
           updateFields: [{ fieldName: "properties.countSinceLastAck", actionType: "SET", setValue: "0" }],
         });
+      }
+      // A new decision replaces the old ones: switch off earlier Known Issue rows for this fingerprint
+      if (eq(plan.result.resetCount, true)) {
+        op("storage_by_unifyapps", "storage_by_unifyapps_update_records", {
+          object_type: "sentinel_known_issue",
+          numberOfRecordsToUpdate: "MULTIPLE",
+          triggerInputCondition: and(eq("properties_fingerprint", plan.result.fingerprint), eq("properties_active", true)),
+          updateFields: [{ fieldName: "properties.active", actionType: "SET", setValue: "false" }],
+          page: { limit: 50, offset: 0 },
+        }, { onError: "CONTINUE" });
       }
       // Known Issue
       if (eq(plan.result.writeKnown, true)) {
