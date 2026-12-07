@@ -34,6 +34,10 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 46 | 7 Dec | Diagnosis input (v1): the automation's details (how it works) + the row-level error details already in sentinel_failed_run | user | |
 | 47 | 7 Dec | Golden cases: user provides the debugging summaries later | user | |
 | 48 | 7 Dec | Diagnosis ends with an outcome the agent decides: (1) expected → post the RCA and close the Issue; (2) needs info → it could not finish (missing or forbidden data), post how far it got and what it needs from a person; (3) needs action → RCA done, raise to the owner (devs / service / DevOps) with the RCA. On completion: post RCA, swap eyes for check | user | |
+| 51 | 7 Dec | Raise to owner: tag the recorded automation owner, else @tekion-product | user | |
+| 52 | 7 Dec | Anyone can tell Sentry in a thread to set or change an automation's owner by tagging the person (Slack id comes from the mention) | user | |
+| 53 | 7 Dec | For a confirmed bug that needs devs, the diagnoser drafts a #tekion-delivery (C0A1EPNSLJ1) post in the channel's style (sentinel/agent/delivery-raise-template.md); it is posted only after a person approves in the thread, never automatically | user | |
+| 54 | 7 Dec | Outside-service / connection failures: tag product for now (no connection owners) | user | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
