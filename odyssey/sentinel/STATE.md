@@ -33,6 +33,7 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 45 | 7 Dec | Diagnosis is on demand only: a 7th button "Debug" on the Issue post; nothing is debugged automatically for now. Later: auto-debug every new Issue and drop the button; a repeat of an already-debugged Issue posts "already debugged" with a link to the earlier RCA instead of debugging again | user: no load from debugging every alert | |
 | 46 | 7 Dec | Diagnosis input (v1): the automation's details (how it works) + the row-level error details already in sentinel_failed_run | user | |
 | 47 | 7 Dec | Golden cases: user provides the debugging summaries later | user | |
+| 48 | 7 Dec | Diagnosis ends with an outcome the agent decides: (1) expected → post the RCA and close the Issue; (2) needs info → it could not finish (missing or forbidden data), post how far it got and what it needs from a person; (3) needs action → RCA done, raise to the owner (devs / service / DevOps) with the RCA. On completion: post RCA, swap eyes for check | user | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -44,6 +45,8 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 40 | Slack app URLs: Interactivity and Event Subscriptions must point at connection `6b07126be…` webhooks; no click or reply has reached the platform | user / Jay | buttons, thread replies | open |
 | 41 | Resume: everything, or notifier + grouper only? | user | restart | open |
 | 43 | ~~Control Tower data access~~ | | | dropped (44) |
+| 49 | PARKED: golden cases (how the team debugs real alerts) | user | diagnosis accuracy tests | parked, ask user again later |
+| 50 | PARKED: automation details: where the agent gets how an automation works (written description, definition, or both) | user | tracing bad values to the step that made them | parked, ask user again later |
 
 ## Proposed, not yet decided
 - Diagnosis design (7 Dec): evidence tools + investigator agent with a step budget, compare with last good run, structured RCA object, shadow mode first. Awaiting user answers.
