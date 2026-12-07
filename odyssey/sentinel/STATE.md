@@ -38,6 +38,8 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 52 | 7 Dec | Anyone can tell Sentry in a thread to set or change an automation's owner by tagging the person (Slack id comes from the mention) | user | |
 | 53 | 7 Dec | For a confirmed bug that needs devs, the diagnoser drafts a #tekion-delivery (C0A1EPNSLJ1) post in the channel's style (sentinel/agent/delivery-raise-template.md); it is posted only after a person approves in the thread, never automatically | user | |
 | 54 | 7 Dec | Outside-service / connection failures: tag product for now (no connection owners) | user | |
+| 55 | 7 Dec | An automation can have several owners: registry field ownerSlackIds (list); Sentry adds, removes or replaces owners from a tagged thread message. Old single owner fields removed (no values existed). Escalation and reopen posts tag the owners, else @tekion-product | user | 52 |
+| 56 | 7 Dec | #tekion-delivery drafts: cc list is confirmed with the user each time; anyone in the thread can approve; Sentinel is in the channel; NEVER post there during testing | user | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -50,6 +52,7 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 41 | Resume: everything, or notifier + grouper only? | user | restart | open |
 | 43 | ~~Control Tower data access~~ | | | dropped (44) |
 | 49 | PARKED: golden cases (how the team debugs real alerts) | user | diagnosis accuracy tests | parked, ask user again later |
+| 57 | PARKED: which dev group to tag in #tekion-delivery per area (runtime, agents, connectors, infra…) | user | delivery drafts | parked, ask user again later |
 | 50 | PARKED: automation details: where the agent gets how an automation works (written description, definition, or both) | user | tracing bad values to the step that made them | parked, ask user again later |
 
 ## Proposed, not yet decided
