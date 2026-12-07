@@ -29,6 +29,7 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 35 | 25 Nov | Exclude the 4 known-noise automations at the notifier trigger (same as the old poller) | thousands of runs/hour, by design |
 | 37 | 25 Nov | Escalation: tag product on first failure; count unanswered failures to 5; escalate and tag again | user's rule |
 | 39 | 26 Nov | Sentry runs via invoke_agent in automations (useAgentCore false) | tenant has no agent-core |
+| 42 | 7 Dec | Control Tower's alert signatures and diagnoses come INTO Sentinel; Sentinel owns the follow-up loop for them (ask, escalate, suppress, reopen). Not the other way round | user: Control Tower has the alerts and diagnoses but no follow-up or noise tracking |
 
 ## Open questions
 | # | Question | Owner | Blocks | Status |
@@ -38,6 +39,7 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 36 | Who owns the embeddings HTTP connection returning 405 (Generic Fetch Embeddings, Knowledge Indexer)? | user | the loudest real Issue | open |
 | 40 | Slack app URLs: Interactivity and Event Subscriptions must point at connection `6b07126be…` webhooks; no click or reply has reached the platform | user / Jay | buttons, thread replies | open |
 | 41 | Resume: everything, or notifier + grouper only? | user | restart | open |
+| 43 | Control Tower: where signatures/diagnoses live, how Sentinel reads them, signature key, envs, owner | user / CT team | decision 42 build | open |
 
 ## Proposed, not yet decided
 - Retention job for grouped runs (object grows ~50k rows/day at current failure rate).
