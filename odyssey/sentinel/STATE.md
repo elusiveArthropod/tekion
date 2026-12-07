@@ -30,6 +30,9 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 37 | 25 Nov | Escalation: tag product on first failure; count unanswered failures to 5; escalate and tag again | user's rule |
 | 39 | 26 Nov | Sentry runs via invoke_agent in automations (useAgentCore false) | tenant has no agent-core |
 | 42 | 7 Dec | ~~Control Tower signatures and diagnoses come into Sentinel~~ superseded by 44 | | |
+| 45 | 7 Dec | Diagnosis is on demand only: a 7th button "Debug" on the Issue post; nothing is debugged automatically for now. Later: auto-debug every new Issue and drop the button; a repeat of an already-debugged Issue posts "already debugged" with a link to the earlier RCA instead of debugging again | user: no load from debugging every alert | |
+| 46 | 7 Dec | Diagnosis input (v1): the automation's details (how it works) + the row-level error details already in sentinel_failed_run | user | |
+| 47 | 7 Dec | Golden cases: user provides the debugging summaries later | user | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
