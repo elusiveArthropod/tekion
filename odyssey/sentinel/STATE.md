@@ -1,6 +1,6 @@
 # ODYSSEY: Sentinel (alert monitoring agent for the Finance pre-prod platform)
 
-Phase: 4 Build (steps 1–3 done, paused)  ·  Started: 21 Nov 2026  ·  Last update: 26 Nov 2026
+Phase: 4 Build → LIVE on Finance pre-prod (safety channel C0ALG4DKU72) since 7 Dec  ·  Started: 21 Nov 2026  ·  Last update: 7 Dec 2026
 
 ## Problem
 Platform (pre-prod) failed-run alerts are posted to Slack every 5 minutes by an automation, plus a dashboard app; but someone still has to watch them. Nobody replies to the alerts. A missed failure has turned into client escalations. We want an agent that watches on its own: sees a failed run, understands it, checks whether it is expected or already reported, asks the product team when it is not, and follows up until it is handled.
@@ -95,6 +95,9 @@ See `.claude/skills/odyssey/references/lessons.md` (UnifyApps section) and `sent
 Sheet "Assets" tab (every automation, object, agent, connection, channel, webhook, with ids and state). All 10 automations PAUSED since 26 Nov on request.
 
 ## Resume notes
+- 7 Dec go-live: test rows cleared; notifier v15, grouper v3, poster v5, ask-sentry deployed; tools and handlers live; registry-sync left paused; test-failure live (callable only). First live check: test failure 18:00 UTC → stored, grouped, posted by the scheduled runs with no manual step; 0 failed runs of our own.
+- Waiting on user: Slack app event cleanup (keep only app_mention); owner test from Slack; switch to C0CKNN7U4M9 when told.
+- Parked gaps to ask about: 49 golden cases, 50 automation details, 57 dev group per area. Next build: Debug button + diagnoser (decisions 44-48, 51-56).
 - Where to pick up: fix Slack app URLs (open 40) → resume notifier + grouper → resume poster → verify a button click and a thread reply end to end → build Flow C.
 - What is paused / live: all automations paused; objects, agent (published v3), Slack threads remain.
 - First thing to check: `search_workflows tag alert-monitoring` deployment statuses; run history of each for failures; `needsPost` count before resuming the poster (it will post everything pending at once).
