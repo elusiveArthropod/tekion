@@ -1,6 +1,6 @@
 # ODYSSEY: Sentinel (alert monitoring agent for the Finance pre-prod platform)
 
-Phase: 4 Build → LIVE on Finance pre-prod (safety channel C0ALG4DKU72) since 7 Dec  ·  Started: 21 Nov 2026  ·  Last update: 7 Dec 2026
+Phase: 4 Build: flows tested, ALL PAUSED pending user review and the open gaps  ·  Started: 21 Nov 2026  ·  Last update: 7 Dec 2026
 
 ## Problem
 Platform (pre-prod) failed-run alerts are posted to Slack every 5 minutes by an automation, plus a dashboard app; but someone still has to watch them. Nobody replies to the alerts. A missed failure has turned into client escalations. We want an agent that watches on its own: sees a failed run, understands it, checks whether it is expected or already reported, asks the product team when it is not, and follows up until it is handled.
@@ -40,6 +40,7 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 54 | 7 Dec | Outside-service / connection failures: tag product for now (no connection owners) | user | |
 | 55 | 7 Dec | An automation can have several owners: registry field ownerSlackIds (list); Sentry adds, removes or replaces owners from a tagged thread message. Old single owner fields removed (no values existed). Escalation and reopen posts tag the owners, else @tekion-product | user | 52 |
 | 56 | 7 Dec | #tekion-delivery drafts: cc list is confirmed with the user each time; anyone in the thread can approve; Sentinel is in the channel; NEVER post there during testing | user | |
+| 58 | 7 Dec | Nothing goes live until the user has reviewed every automation and the open gaps are filled; un-pausing needs the user's explicit go | user | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -95,7 +96,8 @@ See `.claude/skills/odyssey/references/lessons.md` (UnifyApps section) and `sent
 Sheet "Assets" tab (every automation, object, agent, connection, channel, webhook, with ids and state). All 10 automations PAUSED since 26 Nov on request.
 
 ## Resume notes
-- 7 Dec go-live: test rows cleared; notifier v15, grouper v3, poster v5, ask-sentry deployed; tools and handlers live; registry-sync left paused; test-failure live (callable only). First live check: test failure 18:00 UTC → stored, grouped, posted by the scheduled runs with no manual step; 0 failed runs of our own.
+- 7 Dec: briefly un-paused for a go-live check, then ALL 10 automations re-paused on the user's instruction (not reviewed yet; gaps first). Do NOT un-pause anything without the user's explicit go after their review.
+- 7 Dec go-live check (since reverted): test rows cleared; notifier v15, grouper v3, poster v5, ask-sentry deployed; tools and handlers live; registry-sync left paused; test-failure live (callable only). First live check: test failure 18:00 UTC → stored, grouped, posted by the scheduled runs with no manual step; 0 failed runs of our own.
 - Waiting on user: Slack app event cleanup (keep only app_mention); owner test from Slack; switch to C0CKNN7U4M9 when told.
 - Parked gaps to ask about: 49 golden cases, 50 automation details, 57 dev group per area. Next build: Debug button + diagnoser (decisions 44-48, 51-56).
 - Where to pick up: fix Slack app URLs (open 40) → resume notifier + grouper → resume poster → verify a button click and a thread reply end to end → build Flow C.
