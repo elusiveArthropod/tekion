@@ -123,14 +123,12 @@ export default automation(
               { type: "section", text: { type: "mrkdwn", text: "*Want to close or track this alert?*" } },
               { type: "actions", block_id: "sentinel_answer", elements: [
                 { type: "button", text: { type: "plain_text", text: "Expected", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_1", value: msg.result.issueId },
-                { type: "button", text: { type: "plain_text", text: "Known · tracked", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_2", value: msg.result.issueId },
-                { type: "button", text: { type: "plain_text", text: "Being worked on", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_3", value: msg.result.issueId },
+                { type: "button", text: { type: "plain_text", text: "Tracked / being fixed", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_3", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Fixed", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_5", value: msg.result.issueId },
               ] },
               { type: "section", text: { type: "mrkdwn", text: "*Need next actions?*" } },
               { type: "actions", block_id: "sentinel_next", elements: [
                 { type: "button", text: { type: "plain_text", text: ":mag: Debug", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_7", value: msg.result.issueId, style: "primary" },
-                { type: "button", text: { type: "plain_text", text: "Needs devs", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_4", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Not sure", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_6", value: msg.result.issueId },
               ] },
             ],

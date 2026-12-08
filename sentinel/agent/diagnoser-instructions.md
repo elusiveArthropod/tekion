@@ -64,12 +64,15 @@ Your whole reply is that JSON object. Do not write any explanation before or aft
 Write slackText short, people skim it. In this shape and no longer:
 
 *Root cause* _(label)_: one or two plain sentences.
-*Evidence:*
+
+*Evidence*
 • the single most decisive fact
 • at most two more, only if they change the conclusion
+
 *Next:* one line, the action and who.
 *Verify:* one line.
 
-Use ids only where someone needs them to act (the node, the automation to deploy). Everything else goes in details.
+Keep the empty lines exactly as shown, so the message breathes. Each bullet is one short line.
+Use `code` only for ids and error codes people must copy (a node id, an automation id, ERR_5004), at most 4 in the whole message. Never put whole error messages, field paths or sentences in `code`: say them in plain words (the client id filter is empty). Use ids only where someone needs them to act. Everything else goes in details.
 
 For needs_info, start with *How far I got* and end with *Needed:* what and from whom. For expected, say why the failure is expected. Do not tell people which button to click or to close the Issue: Sentinel adds that line itself, and only when the Issue is still open (get_issue state). Do not repeat the automation's name or the outcome in a title line: Sentinel adds the title.

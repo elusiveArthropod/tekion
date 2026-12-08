@@ -89,28 +89,15 @@ export default automation(
           },
         },
         {
-          name: "2 Known tracked",
-          when: or(endsWith(t.actions[0].action_id, "_2"), contains(t.actions[0].text.text, "Known")),
-          then: () => {
-            // Record: Issue → tracked, Known Issue row; counters reset
-            const rec = op("callables", "callables_call_automation", { automationId: RECORD_ANSWER, version: "-1", synchronous: true,
-              parameters: { issueId: m.result.issueId, answer: "known", reason: `button Known by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
-            // Ask for the link so the Issue can be tied to the task
-            op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *known and tracked*. ${rec.recorded} Tag @Sentinel in this thread with the Atlas task link and I will attach it.` }, { connectionId: SLACK });
-            // 👀 on the post: being watched by someone
-            op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "eyes" }, { connectionId: SLACK, onError: "CONTINUE" });
-          },
-        },
-        {
-          name: "3 Being worked on",
-          when: or(endsWith(t.actions[0].action_id, "_3"), contains(t.actions[0].text.text, "worked on")),
+          name: "3 Tracked / being fixed",
+          // _2 (Known · tracked) on older alerts lands here too: the two answers were merged
+          when: or(endsWith(t.actions[0].action_id, "_3"), endsWith(t.actions[0].action_id, "_2"), contains(t.actions[0].text.text, "worked on"), contains(t.actions[0].text.text, "Tracked"), contains(t.actions[0].text.text, "Known")),
           then: () => {
             // Record: Issue → suppressed until a date (3 days if none given), Known Issue row (working); counters reset
             const rec = op("callables", "callables_call_automation", { automationId: RECORD_ANSWER, version: "-1", synchronous: true,
-              parameters: { issueId: m.result.issueId, answer: "working", reason: `button Being worked on by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
+              parameters: { issueId: m.result.issueId, answer: "working", reason: `button Tracked / being fixed by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *being worked on*. ${rec.recorded} Tag @Sentinel with the date it should be fixed by (for example 10 Dec) to change it; if it still fails after that date I will come back here with the history.` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> marked this *tracked / being fixed*. ${rec.recorded}\n\nTag @Sentinel here with the fix date (for example 10 Dec) and/or the Atlas task link to update it.` }, { connectionId: SLACK });
             // 🚀 on the post: in progress
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "rocket" }, { connectionId: SLACK, onError: "CONTINUE" });
           },
@@ -123,7 +110,7 @@ export default automation(
             const rec = op("callables", "callables_call_automation", { automationId: RECORD_ANSWER, version: "-1", synchronous: true,
               parameters: { issueId: m.result.issueId, answer: "needs_devs", reason: `button Needs devs by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> marked this *needs devs*. ${rec.recorded} Tag @Sentinel with the Atlas task link once it exists and I will attach it; I keep counting failures and will escalate again if it keeps failing.` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> marked this *needs devs*. ${rec.recorded}\n\nThis button is retired: click *Debug* to find the cause and the dev group, then reply \`@Sentinel draft for <group> cc @name\` to prepare the #tekion-delivery post.` }, { connectionId: SLACK });
             // 🔥 on the post: real defect
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "fire" }, { connectionId: SLACK, onError: "CONTINUE" });
           },
@@ -153,7 +140,7 @@ export default automation(
               parameters: { issueId: m.result.issueId, answer: "not_sure", reason: `button Not sure by ${m.result.actorName}`, actorSlackId: m.result.actor, source: "button" } });
             // Ask the group so someone else can pick it up
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
-              text: `<@${m.result.actor}> is not sure about this one. ${rec.recorded} <!subteam^S0B23CF34HK> can someone else say whether this is expected, tracked, being worked on, or needs devs?` }, { connectionId: SLACK });
+              text: `<@${m.result.actor}> is not sure about this one. ${rec.recorded} <!subteam^S0B23CF34HK> can someone else say whether this is expected, tracked / being fixed, or fixed? Click *Debug* if no one knows.` }, { connectionId: SLACK });
             // 🤔 on the post: still open
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "thinking_face" }, { connectionId: SLACK, onError: "CONTINUE" });
           },
