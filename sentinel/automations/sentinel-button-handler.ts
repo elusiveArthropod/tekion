@@ -63,7 +63,7 @@ export default automation(
             op("slack", "slack_post_message_in_channel", { channel: m.result.channel, messageType: "text", thread_ts: m.result.threadTs,
               text: `<@${m.result.actor}> marked this *expected*. ${rec.recorded} I will stay silent on this failure; reply here with a reason if you want it on record, or say "not expected" later to undo.` }, { connectionId: SLACK });
             // ✔️ on the post: closed as expected
-            op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "check" }, { connectionId: SLACK, onError: "CONTINUE" });
+            op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "white_check_mark" }, { connectionId: SLACK, onError: "CONTINUE" });
             // Closed: capture what the thread learned (asks for the RCA / reason if it is missing)
             op("callables", "callables_call_automation", { automationId: KNOWLEDGE_CAPTURE, version: "-1", synchronous: false,
               parameters: { issueId: m.result.issueId, reason: "closed" } }, { onError: "CONTINUE" });

@@ -99,7 +99,7 @@ export default automation(
         record: { channelId: ctx.result.channel, ts: reply.ts, threadTs: ctx.result.threadTs, kind: "answer", issueId: ctx.result.issueId, postedBy: "agent", postedAt: ctx.result.now, text: last.result.text },
       }, { onError: "CONTINUE" });
       // Answered: check mark on the person's message
-      op("slack", "slack_reactions_add", { channel: ctx.result.channel, timestamp: ctx.result.messageTs, name: "check" }, { connectionId: SLACK, onError: "CONTINUE" });
+      op("slack", "slack_reactions_add", { channel: ctx.result.channel, timestamp: ctx.result.messageTs, name: "white_check_mark" }, { connectionId: SLACK, onError: "CONTINUE" });
     }
     stop();
   },
