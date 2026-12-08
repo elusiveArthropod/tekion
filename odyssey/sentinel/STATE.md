@@ -145,3 +145,15 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
   13 get-knowledge locale-safe scores, exact only for own automation; context masking no longer hits "skip…".
   Still untested: capture of a thread that contains a human RCA (needs a person's reply in Slack); button-handler _8/_9 routing end to end (needs deployed review automation).
 - 8 Dec Part A live test (safety thread, nothing deployed; capture/review run by hand in test lane): user reply with RCA → captured (19/19 nodes), pending row + review post + knowledge_review post record OK; correction reply → new entry, first marked superseded, owner shown as mention, howFound no longer embellished; auto-approve → auto_approved + active + thread notice; late reject on superseded → refused; get-knowledge returns it as exact match. Kept as real knowledge for test-failure. Part B (clicks, @Sentinel → Sentry, Fixed/Expected → capture, owner, ETA ask) needs the user's go for a temporary deploy (auto-mode blocked the deploy without it).
+
+### Part B test results + knowledge fixes (2026-12-08)
+- B1–B6 passed: Reject, correction + Approve (older active entry retired), ETA → sweeper → capture (reason eta), Fixed → capture (reason closed), owner add / replace / list (registry = U0A2N4QNUKC, U0BS0LA6XPV, U09ME1BHLEL). ✅ reaction fixed (white_check_mark).
+- Found in B5: one thread produced 6 near-identical entries; extractor padded the solution with Sentinel/button events ("approved by", "marked fixed").
+- Fix (capture v5, deployed for test; extractor republished):
+  - Transcript sent to the extractor holds only human messages (Sentinel posts, button clicks, review posts removed).
+  - Extractor gets EXISTING KNOWLEDGE (the active approved entry for the same automation+fingerprint, or the Issue) and returns newInfo, rootCauseQuote, fixQuote.
+  - Grounding: each quote must match a human line (words only, punctuation ignored) or outcome = `ungrounded`, nothing saved or posted. "None needed" with resolution Expected needs no fix quote.
+  - Dedupe: outcome = `unchanged` (no review, no gap ask) when an approved entry exists and the quoted lines were all written before it was captured, or newInfo is false.
+  - Extractor hallucination rules: every field traceable to a person's line; no process words; ISSUE facts only for signature/symptom; never upgrade evidence; ownerTeam = owner of the fix, not automation-owner changes; empty beats guessed.
+- Verified: replay on the test Issue → `unchanged`, quote matched, ownerTeam empty, newInfo false. Positive path (new correction after approval) still to check live.
+- Note: capture reason is already stored in `capturedBy` ("knowledge-capture (eta)").

@@ -1,4 +1,4 @@
-import { and, automation, callable, eq, lt, missing, op, RUN } from "@ua/automations";
+import { and, automation, callable, eq, lt, missing, op, or, RUN } from "@ua/automations";
 
 const SLACK = "6b07126be1098f3f51e57be4";
 const EXTRACTOR = "e_6b17d3912a2ee02954efeab4"; // Sentinel Knowledge Extractor (no tools, JSON only)
@@ -57,30 +57,38 @@ export default automation(
       output: { type: "object", additionalProperties: false, properties: {
         ok: { type: "boolean", title: "Ok" }, channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" },
         facts: { type: "string", title: "Facts" }, issueJson: { type: "string", title: "Issue Json" }, message: { type: "string", title: "Message" },
-      }, required: ["ok", "channel", "threadTs", "facts", "issueJson", "message"] },
+        automationId: { type: "string", title: "Automation Id" }, fingerprint: { type: "string", title: "Fingerprint" }, issueKey: { type: "string", title: "Issue Key" },
+      }, required: ["ok", "channel", "threadTs", "facts", "issueJson", "message", "automationId", "fingerprint", "issueKey"] },
       parameters: { issue: issue.objects, root: root.objects, reason: t.reason },
       code: [
         "import groovy.json.JsonOutput",
         "def I = (binding.hasVariable('issue') && issue instanceof List && issue && issue[0] instanceof Map) ? issue[0] : null",
         "def P = (binding.hasVariable('root') && root instanceof List && root && root[0] instanceof Map) ? (root[0].properties ?: [:]) : [:]",
-        "if (I == null) return [ok: false, channel: '', threadTs: '', facts: '', issueJson: '{}', message: 'No Sentinel Issue with that id.']",
+        "if (I == null) return [ok: false, channel: '', threadTs: '', facts: '', issueJson: '{}', message: 'No Sentinel Issue with that id.', automationId: '__none__', fingerprint: '__none__', issueKey: '__none__']",
         "def p = I.properties ?: [:]",
-        "if (!p.slackRootTs || !P.channelId) return [ok: false, channel: '', threadTs: '', facts: '', issueJson: '{}', message: 'This Issue has no Slack thread to capture from.']",
+        "if (!p.slackRootTs || !P.channelId) return [ok: false, channel: '', threadTs: '', facts: '', issueJson: '{}', message: 'This Issue has no Slack thread to capture from.', automationId: '__none__', fingerprint: '__none__', issueKey: '__none__']",
         "def fmt = { v -> try { java.time.Instant.ofEpochMilli(v as Long).atZone(java.time.ZoneId.of('Asia/Kolkata')).format(java.time.format.DateTimeFormatter.ofPattern('dd MMM yyyy HH:mm')) } catch (Exception e) { '?' } }",
         "def why = (binding.hasVariable('reason') && reason) ? reason.toString() : 'closed'",
         "def facts = 'ISSUE: automation \\'' + (p.automationName ?: p.automationId ?: '?') + '\\' (' + (p.automationId ?: '') + '), node ' + (p.nodeId ?: '?') + ', error class ' + (p.exceptionClass ?: p.errorClass ?: '?') + ', error: ' + ((p.sampleErrorMessage ?: '') as String).take(800) + '; ' + (p.totalCount ?: 0) + ' failures from ' + fmt(p.firstSeen) + ' to ' + fmt(p.lastSeen) + '; state ' + (p.state ?: '') + (p.suppressionType ? (' (' + p.suppressionType + ')') : '') + '; capture reason: ' + why + '.'",
         "def keep = [id: I.id, automationId: p.automationId, automationName: p.automationName, fingerprint: p.fingerprint, nodeId: p.nodeId, sampleErrorMessage: ((p.sampleErrorMessage ?: '') as String).take(500), expected: (p.suppressionType ?: '') == 'expected']",
-        "return [ok: true, channel: P.channelId.toString(), threadTs: p.slackRootTs.toString(), facts: facts, issueJson: JsonOutput.toJson(keep), message: '']",
+        "return [ok: true, channel: P.channelId.toString(), threadTs: p.slackRootTs.toString(), facts: facts, issueJson: JsonOutput.toJson(keep), message: '', automationId: (p.automationId ?: '__none__').toString(), fingerprint: (p.fingerprint ?: '__none__').toString(), issueKey: I.id.toString()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
 
     if (eq(ctx.result.ok, true)) {
       const thread = op("slack", "slack_list_conversations_replies", { channel: ctx.result.channel, ts: ctx.result.threadTs, limit: 1000 }, { connectionId: SLACK });
+      // The approved entry already saved for this failure: a capture that adds nothing new to it is not posted for review again
+      const existing = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
+        object_type: "sentinel_debug_knowledge",
+        numberOfRecordsToFetch: "MULTIPLE",
+        triggerInputCondition: and(eq("properties_active", true), or(and(eq("properties_automationId", ctx.result.automationId), eq("properties_fingerprint", ctx.result.fingerprint)), eq("properties_issueId", ctx.result.issueKey))),
+        page: { paginateBy: "OFFSET", limit: 1, offset: 0 },
+      });
       const tx = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
-        input: { type: "object", properties: { messages: { type: "array", title: "Messages", items: { type: "object" } }, facts: { type: "string", title: "Facts" } } },
-        output: { type: "object", additionalProperties: false, properties: { query: { type: "string", title: "Query" }, humanLines: { type: "integer", title: "Human Lines" } }, required: ["query", "humanLines"] },
-        parameters: { messages: thread.messages, facts: ctx.result.facts },
+        input: { type: "object", properties: { messages: { type: "array", title: "Messages", items: { type: "object" } }, facts: { type: "string", title: "Facts" }, existing: { type: "array", title: "Existing", items: { type: "object" } } } },
+        output: { type: "object", additionalProperties: false, properties: { query: { type: "string", title: "Query" }, humanLines: { type: "integer", title: "Human Lines" }, humanText: { type: "string", title: "Human Text" }, humanLinesJson: { type: "string", title: "Human Lines Json" }, existingId: { type: "string", title: "Existing Id" }, existingAt: { type: "integer", title: "Existing At" } }, required: ["query", "humanLines", "humanText", "humanLinesJson", "existingId", "existingAt"] },
+        parameters: { messages: thread.messages, facts: ctx.result.facts, existing: existing.objects },
         code: [
           "def M = (binding.hasVariable('messages') && messages instanceof List) ? messages : []",
           // masking: credentials and personal data
@@ -92,16 +100,17 @@ export default automation(
           "  x = x.replaceAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/, '***@***')",
           "  x = x.replaceAll(/(?<![\\w.])\\+?\\d[\\d\\s-]{8,}\\d(?![\\w.])/, '***')",
           "  x }",
-          "def humans = 0",
-          "def lines = M.findAll { it instanceof Map && it.text }.collect { m ->",
-          "  def bot = m.bot_id || m.user == 'U0CLTELV78D' || m.subtype == 'bot_message'",
-          "  if (!bot) humans++",
-          "  def txt = MASK(m.text.toString())",
-          "  '[' + (bot ? 'Sentinel' : ('<@' + (m.user ?: '?') + '>')) + '] ' + txt.take(3000)",
-          "}",
+          // Only what people wrote goes to the extractor: Sentinel posts, button clicks and review messages are left out so they can never become knowledge
+          "def H = M.findAll { it instanceof Map && it.text && !(it.bot_id || it.user == 'U0CLTELV78D' || it.subtype == 'bot_message' || it.subtype == 'channel_join') }",
+          "def lines = H.collect { m -> '[<@' + (m.user ?: '?') + '>] ' + MASK(m.text.toString()).take(3000) }",
+          "def stamped = H.collect { m -> [ts: (m.ts ?: '0').toString(), text: MASK(m.text.toString()).take(3000)] }",
+          "def humans = lines.size()",
           "def body = lines.join('\\n')",
           "if (body.length() > 40000) body = body.take(8000) + '\\n[... middle of thread trimmed ...]\\n' + body.substring(body.length() - 30000)",
-          "return [query: facts + '\\nTHREAD:\\n' + body, humanLines: humans]",
+          "def E = (binding.hasVariable('existing') && existing instanceof List && existing && existing[0] instanceof Map) ? existing[0] : null",
+          "def ep = E ? (E.properties ?: [:]) : [:]",
+          "def ex = E ? ('root cause: ' + (ep.rootCause ?: '') + ' | fix: ' + (ep.fix ?: '') + ' | resolution: ' + (ep.resolution ?: '') + (ep.ticket ? (' | ticket: ' + ep.ticket) : '') + ' | evidence: ' + (ep.evidenceLabel ?: '')) : 'none'",
+          "return [query: facts + '\\nEXISTING KNOWLEDGE: ' + ex + '\\nTHREAD:\\n' + (body ?: '(no messages from people)'), humanLines: humans, humanText: body, humanLinesJson: groovy.json.JsonOutput.toJson(stamped), existingId: (E?.id ?: '').toString(), existingAt: (ep.capturedAt instanceof Number) ? (ep.capturedAt as Long) : 0L]",
         ].join("\n"),
         compile_static: false, captureStdOutput: false,
       });
@@ -112,13 +121,15 @@ export default automation(
         input: { type: "object", properties: {
           responses: { type: "array", title: "Responses", items: { type: "object" } }, issueJson: { type: "string", title: "Issue Json" }, humanLines: { type: "integer", title: "Human Lines" },
           channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, reason: { type: "string", title: "Reason" },
+          humanText: { type: "string", title: "Human Text" }, existingId: { type: "string", title: "Existing Id" },
+          humanLinesJson: { type: "string", title: "Human Lines Json" }, existingAt: { type: "integer", title: "Existing At" },
         } },
         output: { type: "object", additionalProperties: false, properties: {
           complete: { type: "boolean", title: "Complete" }, record: { type: "object", title: "Record" }, issueKey: { type: "string", title: "Issue Key" },
           reviewText: { type: "string", title: "Review Text" }, gapText: { type: "string", title: "Gap Text" }, outcome: { type: "string", title: "Outcome" },
           capturedAt: { type: "integer", title: "Captured At" },
         }, required: ["complete", "record", "issueKey", "reviewText", "gapText", "outcome", "capturedAt"] },
-        parameters: { responses: ans.agentResponses, issueJson: ctx.result.issueJson, humanLines: tx.result.humanLines, channel: ctx.result.channel, threadTs: ctx.result.threadTs, reason: t.reason },
+        parameters: { responses: ans.agentResponses, issueJson: ctx.result.issueJson, humanLines: tx.result.humanLines, channel: ctx.result.channel, threadTs: ctx.result.threadTs, reason: t.reason, humanText: tx.result.humanText, existingId: tx.result.existingId, humanLinesJson: tx.result.humanLinesJson, existingAt: tx.result.existingAt },
         code: [
           "import groovy.json.JsonSlurper",
           // masking: credentials and personal data
@@ -143,7 +154,25 @@ export default automation(
           "def why = (binding.hasVariable('reason') && reason) ? reason.toString() : 'closed'",
           "// Only what people wrote counts: a thread with no human message never becomes knowledge (Sentinel must not confirm itself)",
           "// An expected failure needs a reason, not a solution",
-          "def complete = humans > 0 && X.hasRca == true && (X.hasSolution == true || expected) && s('rootCause')",
+          // Grounding: each quote must appear in what one person wrote (words only, punctuation ignored), or the entry is thrown away
+          "def norm = { v -> (v ?: '').toString().toLowerCase().replaceAll('&gt;', ' ').replaceAll('&lt;', ' ').replaceAll('&amp;', ' ').replaceAll(/[^a-z0-9]+/, ' ').trim() }",
+          "def HL = []; try { HL = new JsonSlurper().parseText(binding.hasVariable('humanLinesJson') && humanLinesJson ? humanLinesJson : '[]') } catch (Exception e) { HL = [] }",
+          "def lineOf = { q -> def n = norm(q); (n.length() >= 8) ? HL.find { it instanceof Map && norm(it.text).contains(n) } : null }",
+          "def tsMs = { L -> try { (new BigDecimal(L.ts.toString()) * 1000).longValue() } catch (Exception e) { 0L } }",
+          "def noneNeeded = X.resolution == 'Expected' && (X.fix ?: '').toString().toLowerCase().startsWith('none needed')",
+          "def rcLine = X.hasRca == true ? lineOf(X.rootCauseQuote) : null",
+          "def fixLine = (X.hasSolution == true && !expected && !noneNeeded) ? lineOf(X.fixQuote) : null",
+          "def rcOk = rcLine != null",
+          "def fixOk = expected || (X.hasSolution == true && (noneNeeded || fixLine != null))",
+          "def ungrounded = (X.hasRca == true && !rcOk) || (X.hasSolution == true && !fixOk)",
+          "def hasExisting = binding.hasVariable('existingId') && existingId",
+          "def exAt = (binding.hasVariable('existingAt') && existingAt instanceof Number) ? (existingAt as long) : 0L",
+          "def complete = !ungrounded && humans > 0 && rcOk && fixOk && s('rootCause')",
+          "// Nothing new since the approved entry: every quoted line was written before that entry was captured, or the extractor says nothing changed",
+          "def newest = [rcLine, fixLine].findAll { it != null }.collect { tsMs(it) }.max() ?: 0L",
+          "def stale = hasExisting && exAt > 0 && newest > 0 && newest <= exAt",
+          "def unchanged = hasExisting && !ungrounded && (stale || X.newInfo == false || !complete)",
+          "if (unchanged) complete = false",
           "def now = System.currentTimeMillis()",
           "def labels = ['Confirmed','Likely','Hypothesis','Unknown']; def res = ['Verified','Fix applied, not verified','Fix pending','Recurred','Expected','Unknown']; def cl = ['access_context','missing_stale_config','payload_capacity','other']",
           "def rec = [scope: 'automation', automationId: I.automationId, automationName: I.automationName, fingerprint: I.fingerprint, issueId: I.id, nodeId: I.nodeId,",
@@ -164,7 +193,7 @@ export default automation(
           "def how = expected ? 'tag @Sentinel in this thread with why this failure is expected (e.g. by design, a known client-side condition).' : 'tag @Sentinel in this thread with what caused it and what fixed it (or will fix it).'",
           "def gap = lead + ' To close the gap for next time, please add *' + missing + '*: ' + how + ' I will save it as knowledge for future debugging.'",
           "// extract_failed: the extractor gave no usable JSON; say nothing in the thread (a person may just have answered)",
-          "def outcome = complete ? 'captured' : ((X || humans == 0) ? 'gap' : 'extract_failed')",
+          "def outcome = complete ? 'captured' : (unchanged ? 'unchanged' : (ungrounded ? 'ungrounded' : ((X || humans == 0) ? 'gap' : 'extract_failed')))",
           "return [complete: complete as boolean, record: complete ? rec : [:], issueKey: (I.id ?: '__none__').toString(), reviewText: review, gapText: gap, outcome: outcome, capturedAt: now]",
         ].join("\n"),
         compile_static: false, captureStdOutput: false,
@@ -234,6 +263,12 @@ export default automation(
             record: { channelId: ctx.result.channel, ts: asked.ts, threadTs: ctx.result.threadTs, kind: "knowledge_ask", issueId: plan.result.issueKey, postedBy: "knowledge", postedAt: RUN.currentTime, text: "knowledge gap ask" },
           }, { onError: "CONTINUE" });
           return { outcome: "gap", knowledgeId: "", message: plan.result.gapText };
+        }
+        if (eq(plan.result.outcome, "unchanged")) {
+          return { outcome: "unchanged", knowledgeId: tx.result.existingId, message: "Nothing new: this matches the approved knowledge entry already saved for this failure, so no review was posted." };
+        }
+        if (eq(plan.result.outcome, "ungrounded")) {
+          return { outcome: "ungrounded", knowledgeId: "", message: "The extracted root cause or fix could not be matched word for word to what people wrote in the thread, so nothing was saved or posted." };
         }
         return { outcome: plan.result.outcome, knowledgeId: "", message: "The extractor gave no usable answer; nothing was posted." };
       }
