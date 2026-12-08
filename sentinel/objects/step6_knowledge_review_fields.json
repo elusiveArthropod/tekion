@@ -1,0 +1,82 @@
+{
+ "steps": [
+  {
+   "tool": "apply_object_edits",
+   "args": {
+    "objectId": "sentinel_debug_knowledge",
+    "edits": [
+     {
+      "op": "add_fields",
+      "fields": {
+       "reviewStatus": {
+        "type": "string",
+        "title": "Review Status",
+        "enum": [
+         "pending",
+         "approved",
+         "auto_approved",
+         "rejected",
+         "superseded"
+        ]
+       },
+       "reviewDueAt": {
+        "type": "integer",
+        "title": "Review Due At (epoch ms)"
+       },
+       "reviewedBy": {
+        "type": "string",
+        "title": "Reviewed By"
+       },
+       "reviewedAt": {
+        "type": "integer",
+        "title": "Reviewed At"
+       },
+       "slackChannelId": {
+        "type": "string",
+        "title": "Slack Channel Id"
+       },
+       "slackThreadTs": {
+        "type": "string",
+        "title": "Slack Thread Ts"
+       },
+       "reviewMessageTs": {
+        "type": "string",
+        "title": "Review Message Ts"
+       }
+      }
+     },
+     {
+      "op": "add_index",
+      "fields": [
+       {
+        "field": "reviewStatus",
+        "direction": "asc"
+       },
+       {
+        "field": "reviewDueAt",
+        "direction": "asc"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "apply_object_edits",
+   "args": {
+    "objectId": "sentinel_issue",
+    "edits": [
+     {
+      "op": "add_fields",
+      "fields": {
+       "etaKnowledgeAskedAt": {
+        "type": "integer",
+        "title": "ETA Knowledge Ask At (epoch ms)"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

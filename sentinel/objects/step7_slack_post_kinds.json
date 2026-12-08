@@ -1,0 +1,3 @@
+{"steps":[{"tool":"apply_object_edits","args":{"objectId":"sentinel_slack_post","edits":[{"op":"update_fields","fields":{
+ "kind":{"enum":["issue","repeat","escalation","reopen","incident","question","answer","note","knowledge_review","knowledge_ask"]},
+ "postedBy":{"enum":["poster","agent","handler","knowledge"]}}}]}}]}

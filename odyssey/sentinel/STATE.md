@@ -50,6 +50,9 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 73 | 8 Dec | Routing table confirmed, but the diagnoser must ALWAYS ask the user to confirm the dev group (and cc) before going further | user | Q65 |
 | 74 | 8 Dec | No searching #tekion-delivery. Instead, Sentinel keeps its own knowledge: object sentinel_debug_knowledge (many rows per automation, plus pattern rows). Captured from the Sentinel alert thread, the delivery thread Sentinel raised, and each diagnosis; read FIRST on every debug via `sentinel · tool-get-knowledge` (draft 6b17d0a6ac74c801b722478a, tested: exact / pattern / none) | user | Q66 |
 | 75 | 8 Dec | Automations with node logging off: no logging suggestion; debug with past knowledge + error details | user | Q67 |
+| 76 | 8 Dec | No backfill of past threads for now. Revisit (import past alert / delivery threads) if the knowledge store does not work out | user | Q68 |
+| 77 | 8 Dec | Capture triggers: Issue closed (Fixed / Expected button) and ETA passed (sweeper, once per Issue), plus any @Sentinel message giving an RCA, solution or correction (Sentry tool capture_knowledge). If the thread lacks a root cause or solution, Sentinel posts in the thread asking to fill the gap | user | Q69 |
+| 78 | 8 Dec | Every captured entry is posted for review (Approve / Reject buttons, action ids _8 / _9; corrections by tagging @Sentinel). No answer within 1 hour → auto-approved, and that is posted in the thread. Only approved rows (active=true) are used by the diagnoser; a new approval retires older rows for the same fingerprint | user | Q70 |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -70,9 +73,9 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 66 | ~~Duplicate check: may the diagnoser read #tekion-delivery history (and later Atlas, Q11) to find an existing thread/ticket, or only Sentinel's own Known Issues?~~ | user | step 1 of the guide | answered (74) |
 | 67 | ~~Automations with node logging off have no INPUTS/OUTPUTS: report as Unknown, or also suggest the owner turn on error-only logging?~~ | user | steps 3-5 of the guide | answered (75) |
 
-| 68 | Knowledge backfill: capture only from now on, or also one-time import of past threads (old alert channel / past #tekion-delivery posts about Finance automations)? | user | knowledge on day one | open |
-| 69 | When to capture from a thread: when the Issue closes (Fixed / Expected), or also when a delivery thread gets a dev reply? | user | capture automation | open |
-| 70 | Does a person confirm a captured knowledge row before the diagnoser uses it, or is it used straight away and treated as a lead? | user | capture automation | open |
+| 68 | ~~Knowledge backfill: capture only from now on, or also one-time import of past threads (old alert channel / past #tekion-delivery posts about Finance automations)?~~ | user | knowledge on day one | answered (76) |
+| 69 | ~~When to capture from a thread: when the Issue closes (Fixed / Expected), or also when a delivery thread gets a dev reply?~~ | user | capture automation | answered (77) |
+| 70 | ~~Does a person confirm a captured knowledge row before the diagnoser uses it, or is it used straight away and treated as a lead?~~ | user | capture automation | answered (78) |
 
 ## Proposed, not yet decided
 - Diagnosis design (7 Dec): evidence tools + investigator agent with a step budget, compare with last good run, structured RCA object, shadow mode first. Awaiting user answers.
@@ -123,3 +126,6 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - First thing to check: `search_workflows tag alert-monitoring` deployment statuses; run history of each for failures; `needsPost` count before resuming the poster (it will post everything pending at once).
 
 - 8 Dec (later): user answered 63-67. Built: object sentinel_debug_knowledge (12 field-guide pattern rows), tool-get-knowledge (draft). Skill updated (step 0 knowledge check, no logging suggestion, confirm dev group, save what was learned). Knowledge CAPTURE not built yet: open questions 68-70.
+- 8 Dec (knowledge capture built, all DRAFT / not deployed): extractor agent `Sentinel Knowledge Extractor` e_6b17d3912a2ee02954efeab4 (published; no tools; JSON only); `sentinel · knowledge-capture` 6b17d441a29d2327b5b36592; `sentinel · knowledge-review` 6b17d3f5ac74c801b7226027; `sentinel · knowledge-sweeper` 6b17d480a29d2327b5b3677f (every 10 min); button-handler v5 (Fixed/Expected → capture; _8 approve, _9 reject); Sentry DRAFT has tool capture_knowledge + instruction 9 (publish at go-live, not before). Objects: knowledge review fields, Issue.etaKnowledgeAskedAt, slack_post kinds knowledge_review/knowledge_ask, postedBy knowledge.
+- Tested: capture gap path (posted ask in safety thread), sweeper picks overdue rows, review auto-approve + idempotent. NOT yet tested: capture of a thread that does contain an RCA (needs a human reply in the test thread).
+- Go-live list (when user says go): deploy tool-get-automation-context, tool-get-knowledge, knowledge-capture, knowledge-review, knowledge-sweeper, button-handler v5; publish Sentry; then un-pause the rest.

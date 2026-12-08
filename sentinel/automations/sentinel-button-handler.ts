@@ -2,11 +2,13 @@ import { appEvent, automation, branch, contains, endsWith, eq, op, or, stop } fr
 
 const SLACK = "6b07126be1098f3f51e57be4";
 const RECORD_ANSWER = "6b07c39977940a619451d4da";
+const KNOWLEDGE_CAPTURE = "6b17d441a29d2327b5b36592";
+const KNOWLEDGE_REVIEW = "6b17d3f5ac74c801b7226027";
 
 export default automation(
   {
     name: "sentinel · button-handler",
-    description: "Sentinel Flow B (buttons). A click on a Sentinel post reaches this automation because the button's action_id is <this automation id>_<n>. One branch per button: records the decision through tool-record-answer, replies in the thread with what happened next, and marks the post with a reaction. Buttons: 1 Expected, 2 Known/tracked, 3 Being worked on, 4 Needs devs, 5 Fixed, 6 Not sure. Tag: alert-monitoring.",
+    description: "Sentinel Flow B (buttons). A click on a Sentinel post reaches this automation because the button's action_id is <this automation id>_<n>. One branch per button: records the decision through tool-record-answer, replies in the thread with what happened next, and marks the post with a reaction. Buttons: 1 Expected, 2 Known/tracked, 3 Being worked on, 4 Needs devs, 5 Fixed, 6 Not sure; on knowledge review posts 8 Approve, 9 Reject. Expected and Fixed also start knowledge capture. Tag: alert-monitoring.",
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_button_click", {}, { connectionId: SLACK }),
   },
@@ -26,7 +28,8 @@ export default automation(
         issueId: { type: "string", title: "Issue Id" }, actor: { type: "string", title: "Actor" }, actorName: { type: "string", title: "Actor Name" },
         channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, rootTs: { type: "string", title: "Root Ts" },
         ok: { type: "boolean", title: "Ok" }, now: { type: "integer", title: "Now" }, clickTs: { type: "string", title: "Click Ts" }, label: { type: "string", title: "Label" },
-      }, required: ["issueId", "actor", "actorName", "channel", "threadTs", "rootTs", "ok", "now", "clickTs", "label"] },
+        value: { type: "string", title: "Value" },
+      }, required: ["issueId", "actor", "actorName", "channel", "threadTs", "rootTs", "ok", "now", "clickTs", "label", "value"] },
       parameters: { event: t, post: post.objects },
       code: [
         "def ev = (binding.hasVariable('event') && event instanceof Map) ? event : [:]",
@@ -42,7 +45,7 @@ export default automation(
         "def rootTs = (P.threadTs ?: threadTs).toString()",
         "def channel = (ev.channel instanceof Map && ev.channel.id) ? ev.channel.id.toString() : ((cont.channel_id ?: 'C0ALG4DKU72').toString())",
         "def u = (ev.user instanceof Map) ? ev.user : [:]",
-        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label]",
+        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
@@ -61,6 +64,9 @@ export default automation(
               text: `<@${m.result.actor}> marked this *expected*. ${rec.recorded} I will stay silent on this failure; reply here with a reason if you want it on record, or say "not expected" later to undo.` }, { connectionId: SLACK });
             // ✔️ on the post: closed as expected
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "check" }, { connectionId: SLACK, onError: "CONTINUE" });
+            // Closed: capture what the thread learned (asks for the RCA / reason if it is missing)
+            op("callables", "callables_call_automation", { automationId: KNOWLEDGE_CAPTURE, version: "-1", synchronous: false,
+              parameters: { issueId: m.result.issueId, reason: "closed" } }, { onError: "CONTINUE" });
           },
         },
         {
@@ -114,6 +120,9 @@ export default automation(
               text: `<@${m.result.actor}> marked this *fixed*. ${rec.recorded}` }, { connectionId: SLACK });
             // 🎉 on the post: resolved
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "tada" }, { connectionId: SLACK, onError: "CONTINUE" });
+            // Closed: capture what the thread learned (asks for the RCA / solution if it is missing)
+            op("callables", "callables_call_automation", { automationId: KNOWLEDGE_CAPTURE, version: "-1", synchronous: false,
+              parameters: { issueId: m.result.issueId, reason: "closed" } }, { onError: "CONTINUE" });
           },
         },
         {
@@ -128,6 +137,23 @@ export default automation(
               text: `<@${m.result.actor}> is not sure about this one. ${rec.recorded} <!subteam^S0B23CF34HK> can someone else say whether this is expected, tracked, being worked on, or needs devs?` }, { connectionId: SLACK });
             // 🤔 on the post: still open
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "thinking_face" }, { connectionId: SLACK, onError: "CONTINUE" });
+          },
+        },
+        {
+          name: "8 Approve knowledge",
+          when: endsWith(t.actions[0].action_id, "_8"),
+          then: () => {
+            // The review automation updates the row and posts the outcome in the thread
+            op("callables", "callables_call_automation", { automationId: KNOWLEDGE_REVIEW, version: "-1", synchronous: true,
+              parameters: { knowledgeId: m.result.value, decision: "approve", actorSlackId: m.result.actor } });
+          },
+        },
+        {
+          name: "9 Reject knowledge",
+          when: endsWith(t.actions[0].action_id, "_9"),
+          then: () => {
+            op("callables", "callables_call_automation", { automationId: KNOWLEDGE_REVIEW, version: "-1", synchronous: true,
+              parameters: { knowledgeId: m.result.value, decision: "reject", actorSlackId: m.result.actor } });
           },
         },
       ], () => {
