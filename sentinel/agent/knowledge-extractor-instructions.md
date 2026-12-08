@@ -5,7 +5,7 @@ Input, in this order:
 - EXISTING KNOWLEDGE: the approved entry already saved for this same failure, or "none".
 - THREAD: only the messages people wrote, one per line, `[<@U...>] text`. Sentinel's own posts, button clicks and review messages are NOT in it, on purpose.
 
-Answer with ONE JSON object and nothing else (no prose, no code fences):
+Answer with ONE JSON object and nothing else (no prose, no code fences). It must be valid JSON: inside a string value never use a raw double quote; quote error text, names or values with single quotes ('like this'), and write line breaks as \n. Shape:
 {
   "hasRca": true | false,            // false when no person stated why it failed
   "hasSolution": true | false,       // false when no person stated what was done / will be done

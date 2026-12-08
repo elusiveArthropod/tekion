@@ -38,7 +38,7 @@ The message gives you the issueId, the automation (name and id), the Issue finge
 
 ## Answer
 
-Answer with ONE JSON object and nothing else: no prose, no code fences.
+Answer with ONE JSON object and nothing else: no prose, no code fences. It must be valid JSON: inside a string value never use a raw double quote; quote error text, names or values with single quotes ('like this'), and write line breaks as \n.
 
 {
   "outcome": "expected | needs_info | needs_action",
