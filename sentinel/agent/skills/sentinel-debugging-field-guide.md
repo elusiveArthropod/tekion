@@ -36,6 +36,7 @@ Start with whatever you have. Missing evidence limits the conclusion but does no
 | A successful run to compare | The same automation's latest COMPLETED run, when a tool provides it |
 | Owners | The registry's `ownerSlackIds` |
 | Dev group to raise to | `sentinel_dev_team` (`kind = dev_team` only) |
+| What was learned before | `sentinel · tool-get-knowledge`: past root causes for this automation plus general patterns |
 
 ### Reading the automation context
 
@@ -45,6 +46,15 @@ Start with whatever you have. Missing evidence limits the conclusion but does no
 - **empty:** there is no summary, which is common. Work out intent from the name, description, inputs and node titles/code. Say "no automation summary available" in the report.
 
 Pass the failed node id as `focusNodeId` to get that node's full code.
+
+## Step 0: check past knowledge first
+
+Call `tool-get-knowledge` with the automation id, the Issue fingerprint and the error text before anything else.
+
+- **Exact match** (same fingerprint): start from that root cause. Check whether it still holds, using the current error and node and whether the fix was applied. If it holds, say so and cite the past source. Don't re-investigate from scratch.
+- **Same automation, different failure:** read those rows. Past `howFound` steps tell you where to look, and the owner team is a strong hint.
+- **Pattern rows:** general lessons from the field guide. Use them as leads.
+- Past knowledge is a lead, not proof. Write "seen before (source)" in Evidence, and label it no higher than the current evidence supports.
 
 ## Standard investigation
 
@@ -56,7 +66,7 @@ Keep a short evidence log as you go. Stop when you have confirmed where the bad 
 2. **Find the real failure.**
    - If the errored node only relays a child's error (call automation, invoke agent, HTTP to another automation), follow it into the child until you reach the node that raised its own error.
    - If the errored node is on a handled error path (`onError` is not STOP, it has retries, or "Follow error path"), confirm it actually decides the run status before you investigate it.
-3. **Inspect runtime data.** Look at the failing node's input, output and error. Note nulls, `{}`, missing keys, unexpected ids (`-1`, `0`), and unusually large values. If node logging is off (`loggingOff: true`) or inputs were not recorded, say so: that is an evidence gap, not proof.
+3. **Inspect runtime data.** Look at the failing node's input, output and error. Note nulls, `{}`, missing keys, unexpected ids (`-1`, `0`), and unusually large values. If node logging is off (`loggingOff: true`) or inputs were not recorded, debug from past knowledge plus the error details (message, code, node, recurrence, the definition), and say the runtime data was not available. **Do not suggest turning node logging on.**
 4. **Compare a successful run.** Use the same node, ideally the same environment, version and a similar trigger. A weaker match is a lead, not proof. For agents, compare a failing trace with a working trace.
 5. **Trace upstream.** Follow the bad field back through earlier nodes and parent runs (`parentExecutionId`) until you find where it first became wrong or missing.
 6. **Check config.** Review mappings, error handling, deployed version against the definition version, environment variables, Knowledge settings, connections and object availability.
@@ -112,7 +122,8 @@ Rules:
 - Use the generic batch teams (Backend Team, Frontend Team) only when nothing specific fits.
 - Never pick an `other_group` row or a row with `certainty = unclear` on your own.
 - In the draft, mention a group as `<!subteam^ID>`, using each id in `slackGroupIds`.
-- Always ask the user to confirm the dev group and the cc list before posting.
+- **Always ask the user to confirm the dev group, and the cc list, before going further.** The routing is a proposal, never final. Do not draft the final post until a person confirms the group.
+- @tekion-product is `<!subteam^S0B23CF34HK>`.
 
 ## Case clusters (patterns seen before)
 
@@ -182,3 +193,20 @@ Verification: <next run or alert check and when> | Ticket: <link>
 | **Recurred** | The same failure, or a newly distinguished one, continued after the fix. |
 
 A workaround, or an engineer saying "fixed", is not enough to mark something resolved.
+
+## Saving what you learned
+
+Every finished diagnosis is saved to `sentinel_debug_knowledge` as an `automation` row. When an Issue closes, the alert thread (and its #tekion-delivery thread, if one was posted) is also captured.
+
+A row records:
+- the error signature
+- the symptom
+- the root cause, with its label
+- `howFound` (the checks that worked)
+- the fix
+- the resolution
+- the owner team
+- the ticket
+- the source link
+
+Never put credentials or client PII in a knowledge row.

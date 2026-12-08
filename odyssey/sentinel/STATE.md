@@ -45,6 +45,11 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 60 | 8 Dec | Gap 50 closed: automation context = Get Workflow Summary (always called) + Get automation details (live definition, always called). Summary marked present / empty / stale (stale = its node ids do not match the definition). Tool `sentinel · tool-get-automation-context` 6b17cc7fa29d2327b5b3213f, saved as DRAFT only, tested on 4 cases | user + probe: 82/100 sampled automations have no summary; some summaries are stale | 50 |
 | 61 | 8 Dec | Gap 57 closed (provisional): object `sentinel_dev_team` holds the user's team sheet: 43 dev_team rows + 23 other_group rows (Single-use codes row skipped); the diagnoser picks only kind=dev_team, never other_group/unclear on its own; overlap tiebreaks in the skill await confirmation (Q65) | user sheet | 57 |
 | 62 | 8 Dec | Run evidence comes from analytics WORKFLOW_NODE_EXECUTION (INPUTS and OUTPUTS per node are queryable), not Fetch Run Details (that only reads live executions: finished runs return "not found") | probe | |
+| 71 | 8 Dec | S0B23CF34HK is @tekion-product (the team sheet was wrong; dev_team row corrected) | user | Q63 |
+| 72 | 8 Dec | No golden-case run ids exist; the PDF cases become knowledge (12 pattern rows), and accuracy is judged on real Debug clicks (RCA correct / wrong feedback) | user | Q64 |
+| 73 | 8 Dec | Routing table confirmed, but the diagnoser must ALWAYS ask the user to confirm the dev group (and cc) before going further | user | Q65 |
+| 74 | 8 Dec | No searching #tekion-delivery. Instead, Sentinel keeps its own knowledge: object sentinel_debug_knowledge (many rows per automation, plus pattern rows). Captured from the Sentinel alert thread, the delivery thread Sentinel raised, and each diagnosis; read FIRST on every debug via `sentinel · tool-get-knowledge` (draft 6b17d0a6ac74c801b722478a, tested: exact / pattern / none) | user | Q66 |
+| 75 | 8 Dec | Automations with node logging off: no logging suggestion; debug with past knowledge + error details | user | Q67 |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -59,11 +64,15 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 49 | ~~golden cases~~ method closed by 59; eval runs still open as 63 | | | closed (59) |
 | 57 | ~~dev group per area~~ | | | closed (61) |
 | 50 | ~~automation details~~ | | | closed (60) |
-| 63 | Golden-case evals: the PDF's 10 cases have no run ids. Give failed-run links (Finance pre-prod, still within log retention) for 5+ cases with their known RCA so the diagnoser can be scored | user | diagnoser accuracy test | open |
-| 64 | S0B23CF34HK: Sentinel config calls it "Product team (FDSE + manager)" and tags it as @tekion-product; the team sheet calls it "DevOps group (Tekion deployments)". Which is right, and what is the tekion-product group id? | user | every product tag (poster, button-handler not_sure) | open |
-| 65 | Confirm the overlap tiebreaks in the skill (runs stuck → Workflow Runs; scheduler → Scheduler Devs; StarRocks/SQL → Analytics Backend; indexer → indexing-devs; etc.) | user | delivery drafts | open |
-| 66 | Duplicate check: may the diagnoser read #tekion-delivery history (and later Atlas, Q11) to find an existing thread/ticket, or only Sentinel's own Known Issues? | user | step 1 of the guide | open |
-| 67 | Automations with node logging off have no INPUTS/OUTPUTS: report as Unknown, or also suggest the owner turn on error-only logging? | user | steps 3-5 of the guide | open |
+| 63 | ~~Golden-case evals: the PDF's 10 cases have no run ids. Give failed-run links (Finance pre-prod, still within log retention) for 5+ cases with their known RCA so the diagnoser can be scored~~ | user | diagnoser accuracy test | answered (71) |
+| 64 | ~~S0B23CF34HK: Sentinel config calls it "Product team (FDSE + manager)" and tags it as @tekion-product; the team sheet calls it "DevOps group (Tekion deployments)". Which is right, and what is the tekion-product group id?~~ | user | every product tag (poster, button-handler not_sure) | answered (72) |
+| 65 | ~~Confirm the overlap tiebreaks in the skill (runs stuck → Workflow Runs; scheduler → Scheduler Devs; StarRocks/SQL → Analytics Backend; indexer → indexing-devs; etc.)~~ | user | delivery drafts | answered (73) |
+| 66 | ~~Duplicate check: may the diagnoser read #tekion-delivery history (and later Atlas, Q11) to find an existing thread/ticket, or only Sentinel's own Known Issues?~~ | user | step 1 of the guide | answered (74) |
+| 67 | ~~Automations with node logging off have no INPUTS/OUTPUTS: report as Unknown, or also suggest the owner turn on error-only logging?~~ | user | steps 3-5 of the guide | answered (75) |
+
+| 68 | Knowledge backfill: capture only from now on, or also one-time import of past threads (old alert channel / past #tekion-delivery posts about Finance automations)? | user | knowledge on day one | open |
+| 69 | When to capture from a thread: when the Issue closes (Fixed / Expected), or also when a delivery thread gets a dev reply? | user | capture automation | open |
+| 70 | Does a person confirm a captured knowledge row before the diagnoser uses it, or is it used straight away and treated as a lead? | user | capture automation | open |
 
 ## Proposed, not yet decided
 - Diagnosis design (7 Dec): evidence tools + investigator agent with a step budget, compare with last good run, structured RCA object, shadow mode first. Awaiting user answers.
@@ -112,3 +121,5 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - Where to pick up: fix Slack app URLs (open 40) → resume notifier + grouper → resume poster → verify a button click and a thread reply end to end → build Flow C.
 - What is paused / live: all automations paused; objects, agent (published v3), Slack threads remain.
 - First thing to check: `search_workflows tag alert-monitoring` deployment statuses; run history of each for failures; `needsPost` count before resuming the poster (it will post everything pending at once).
+
+- 8 Dec (later): user answered 63-67. Built: object sentinel_debug_knowledge (12 field-guide pattern rows), tool-get-knowledge (draft). Skill updated (step 0 knowledge check, no logging suggestion, confirm dev group, save what was learned). Knowledge CAPTURE not built yet: open questions 68-70.

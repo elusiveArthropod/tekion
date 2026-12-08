@@ -1,0 +1,31 @@
+{"steps":[
+{"tool":"create_object","args":{"name":"Sentinel Debug Knowledge","id":"sentinel_debug_knowledge","pluralName":"Sentinel Debug Knowledge","tags":["alert-monitoring"],
+ "description":"What Sentinel has learned about past failures: one row per root cause learned for an automation (many per automation), captured from the Sentinel alert thread, the #tekion-delivery thread, or a diagnosis. Pattern rows (scope=pattern, no automation) hold general lessons such as the field guide's cases. The diagnoser reads these before investigating.",
+ "fields":{
+  "scope":{"type":"string","title":"Scope","enum":["automation","pattern"]},
+  "automationId":{"type":"string","title":"Automation Id"},
+  "automationName":{"type":"string","title":"Automation Name"},
+  "fingerprint":{"type":"string","title":"Issue Fingerprint"},
+  "issueId":{"type":"string","title":"Sentinel Issue Id"},
+  "nodeId":{"type":"string","title":"Node Id"},
+  "nodeName":{"type":"string","title":"Node Name"},
+  "errorSignature":{"type":"string","title":"Error Signature","description":"Error code / class / short normalised message that identifies this failure"},
+  "symptom":{"type":"string","title":"Symptom"},
+  "rootCause":{"type":"string","title":"Root Cause"},
+  "evidenceLabel":{"type":"string","title":"Evidence Label","enum":["Confirmed","Likely","Hypothesis","Unknown"]},
+  "howFound":{"type":"string","title":"How It Was Found","description":"The checks that led to the cause, so the next debug can repeat them"},
+  "fix":{"type":"string","title":"Fix / Owner Action"},
+  "resolution":{"type":"string","title":"Resolution","enum":["Verified","Fix applied, not verified","Fix pending","Recurred","Expected","Unknown"]},
+  "ownerTeam":{"type":"string","title":"Owner / Dev Team"},
+  "cluster":{"type":"string","title":"Cluster","enum":["access_context","missing_stale_config","payload_capacity","other"]},
+  "ticket":{"type":"string","title":"Ticket (Atlas / TEK / EB)"},
+  "sourceType":{"type":"string","title":"Source Type","enum":["sentinel_thread","delivery_thread","diagnosis","field_guide","manual"]},
+  "sourceUrl":{"type":"string","title":"Source URL"},
+  "capturedAt":{"type":"integer","title":"Captured At (epoch ms)"},
+  "capturedBy":{"type":"string","title":"Captured By"},
+  "active":{"type":"boolean","title":"Active"},
+  "supersededBy":{"type":"string","title":"Superseded By"}
+ },
+ "required":["scope","rootCause","sourceType"],
+ "indexes":[{"fields":[{"field":"automationId","direction":"asc"}]},{"fields":[{"field":"scope","direction":"asc"}]}]
+}}]}
