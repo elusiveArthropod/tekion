@@ -72,7 +72,7 @@ export default automation(
           "def I = (binding.hasVariable('issue') && issue instanceof Map) ? issue : [:]",
           "def p = (I.properties instanceof Map) ? I.properties : [:]",
           "def R = (binding.hasVariable('reg') && reg instanceof List && reg && reg[0] instanceof Map && reg[0].properties instanceof Map) ? reg[0].properties : [:]",
-          "def channel = C.slackChannelId ?: 'C0ALG4DKU72'",
+          "def channel = C.slackChannelId ?: 'C0CKNN7U4M9'",
           "def product = C.productGroupSlackId ? ('<!subteam^' + C.productGroupSlackId + '>') : ''",
           "def fmt = { v -> try { java.time.Instant.ofEpochMilli(v as Long).atZone(java.time.ZoneId.of('Asia/Kolkata')).format(java.time.format.DateTimeFormatter.ofPattern('dd MMM HH:mm')) } catch (Exception e) { '' } }",
           "def name = (R.name ?: ('automation ' + (p.automationId ?: '?'))).toString()",

@@ -45,7 +45,7 @@ export default automation(
         "def msgTs = (ev.message instanceof Map && ev.message.ts) ? ev.message.ts.toString() : (cont.message_ts ?: '').toString()",
         "def threadTs = (cont.thread_ts ?: msgTs ?: '').toString()",
         "def rootTs = (P.threadTs ?: threadTs).toString()",
-        "def channel = (ev.channel instanceof Map && ev.channel.id) ? ev.channel.id.toString() : ((cont.channel_id ?: 'C0ALG4DKU72').toString())",
+        "def channel = (ev.channel instanceof Map && ev.channel.id) ? ev.channel.id.toString() : ((cont.channel_id ?: 'C0CKNN7U4M9').toString())",
         "def u = (ev.user instanceof Map) ? ev.user : [:]",
         "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId, clickKind: ((a0.action_id ?: '').toString() =~ /_(post|cancel)$/) ? 'delivery_draft' : ((a0.action_id ?: '').toString() =~ /_(8|9)$/) ? 'knowledge_review' : (((a0.action_id ?: '').toString() =~ /_7$/) ? 'debug_status' : 'answer')]",
       ].join("\n"),

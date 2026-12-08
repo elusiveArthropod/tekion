@@ -15,7 +15,7 @@ export default automation(
         // (message.channels / message.groups would create a run for every message in every channel the bot is in)
         eq(TRIGGER.event.type, "app_mention"),
         missing(TRIGGER.event.subtype),
-        eq(TRIGGER.event.channel, "C0ALG4DKU72"),
+        eq(TRIGGER.event.channel, "C0CKNN7U4M9"),
         exists(TRIGGER.event.thread_ts),
         missing(TRIGGER.event.bot_id),
         ne(TRIGGER.event.user, BOT_USER),
@@ -59,7 +59,7 @@ export default automation(
         "def q = '[Sentinel issue ' + issueId + ' | thread ' + threadTs + ' | from <@' + user + '>] ' + text",
         "// second guard against answering ourselves: never act on a bot's message, whatever the trigger condition says",
         "def fromBot = (ev.bot_id != null && ev.bot_id.toString()) || user == 'U0CLTELV78D' || (ev.subtype != null && ev.subtype.toString())",
-        "return [ours: issueId.length() > 0 && !fromBot, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0ALG4DKU72').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
+        "return [ours: issueId.length() > 0 && !fromBot, issueId: issueId, query: q, session: 'sentinel-' + threadTs, channel: (ev.channel ?: 'C0CKNN7U4M9').toString(), threadTs: threadTs, messageTs: (ev.ts ?: '').toString(), user: user, now: System.currentTimeMillis()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });

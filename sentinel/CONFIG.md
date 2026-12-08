@@ -173,7 +173,7 @@ Not excluded, and real: Generic Fetch Embeddings `6784b9216fb83f0972c5625d` (303
 | Sentry (AI agent) | `e_6b07c410f61bef41ade9150b` | model Sonnet 4.6 (Messages API) `e_6ac4a321a885f2077455eb41`; tools get_issue, record_answer; instructions in `agent/sentry-instructions.md`; `useAgentCore` false (the tenant has no agent-core; the test API fails, invoking through an automation works) |
 | Objects | `sentinel_slack_post`, `sentinel_known_issue`, `sentinel_decision_log` | thread ts → Issue; learned knowledge; who decided what |
 | Slack bot user | `U0CLTELV78D` (bot `B0CMT4R5TS4`, app user `p2p_helpdesk2`) | the reply handler ignores its own messages |
-| Channel | **safety channel `C0ALG4DKU72` since 3 Dec** (config `slackChannelId`, reply-handler trigger, fallbacks). Production channel `C0CKNN7U4M9` (#sentinel-finance) to be restored for go-live. `shadowMode` = false |
+| Channel | **#sentinel-finance `C0CKNN7U4M9` since 8 Dec 2026** (config `slackChannelId`, reply-handler trigger, poster and button-handler fallbacks). The safety channel `C0ALG4DKU72` was used 3–8 Dec for testing; its data was cleaned up on the switch. |
 
 Flow: grouper flags Issue `needsPost` → poster posts one thread per Issue with answer buttons (Expected · Known · Being worked on · Needs devs · Fixed · Not sure), repeats as thread replies, escalations and reopens as new top-level posts → a button click runs tool-record-answer directly; a thread reply goes to Sentry, which calls get_issue / record_answer and answers in the thread.
 
