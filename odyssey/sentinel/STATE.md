@@ -157,3 +157,5 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
   - Extractor hallucination rules: every field traceable to a person's line; no process words; ISSUE facts only for signature/symptom; never upgrade evidence; ownerTeam = owner of the fix, not automation-owner changes; empty beats guessed.
 - Verified: replay on the test Issue → `unchanged`, quote matched, ownerTeam empty, newInfo false. Positive path (new correction after approval) still to check live.
 - Note: capture reason is already stored in `capturedBy` ("knowledge-capture (eta)").
+- Positive path verified live: new correction after approval → entry 3db099 captured (reason answer), older pending superseded, review shows only the person's words.
+- Sentry v7: no decision recorded from an RCA/solution alone (decision words required; asks if it thinks a decision is meant); clear relative ETAs ("tomorrow", weekday, "in 3 days", "next week") recorded without a confirm step, date echoed back; relays capture outcomes (captured / unchanged / ungrounded / gap) and never claims a capture that did not happen.
