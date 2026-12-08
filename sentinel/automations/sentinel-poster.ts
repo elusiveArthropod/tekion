@@ -94,7 +94,7 @@ export default automation(
           "def env = (C.environmentName ?: 'Finance pre-prod').toString()",
           "def autoLink = p.automationId ? ('<https://finance.toc.tekioncloud.xyz/p/0/automations/' + p.automationId + '|' + name + '>') : name",
           "def body = '• *Automation:* ' + autoLink + '\\n• *Environment:* ' + env + '\\n• *Error:* `' + cls + '` ' + err + '\\n• *Seen:* ' + total + ' time' + (total == 1 ? '' : 's') + ' since ' + fmt(p.firstSeen) + '\\n• *Severity:* ' + sev + (link ? ('\\n• *Latest run:* ' + link) : '') + '\\n• *Owner:* ' + ownerTxt",
-          "if (kind == 'new') body += '\\n\\n' + product + ' is this expected? Pick one below, or reply in this thread.'",
+          "if (kind == 'new') body += '\\n\\n' + product + ' is this expected? Pick one below, click *Debug* for a root-cause check, or reply in this thread.'",
           "if (kind == 'escalate') body += '\\n\\n' + raiseTo + ' ' + since + ' failures since the last answer' + (threadLink ? (' (' + threadLink + ')') : '') + '. Please give a fix date or mark it expected.'",
           "if (kind == 'reopen') body += '\\n\\n' + raiseTo + ' this was marked fixed and has failed again' + (threadLink ? (' (' + threadLink + ')') : '') + '.'",
           "def note = kind == 'repeat' ? ('Seen again: ' + total + ' total, ' + since + ' since the last answer. ' + (link ? ('Latest run: ' + link) : '')) : (kind == 'escalate' ? ('Escalated: ' + since + ' failures without an answer.') : (kind == 'reopen' ? 'Reopened: failing again after being marked fixed.' : ''))",
@@ -125,6 +125,7 @@ export default automation(
                 { type: "button", text: { type: "plain_text", text: "Needs devs", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_4", value: msg.result.issueId, style: "primary" },
                 { type: "button", text: { type: "plain_text", text: "Fixed", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_5", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Not sure", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_6", value: msg.result.issueId },
+                { type: "button", text: { type: "plain_text", text: ":mag: Debug", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_7", value: msg.result.issueId },
               ] },
             ],
           }, { connectionId: SLACK });

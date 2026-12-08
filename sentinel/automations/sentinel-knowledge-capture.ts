@@ -98,7 +98,7 @@ export default automation(
           "  x = x.replaceAll(/(?i)(token|password|passwd|secret|api[_-]?key|cookie|authorization|client[_-]?secret)([\\s:=\"']+)(?!bearer\\b)[^\\s\"',}]{6,}/, '$1$2***')",
           "  x = x.replaceAll(/\\b(sk[-_]|xox[abprs]-|ghp_|AKIA)[A-Za-z0-9_-]{8,}/, '***')",
           "  x = x.replaceAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/, '***@***')",
-          "  x = x.replaceAll(/(?<![\\w.])\\+?\\d[\\d\\s-]{8,}\\d(?![\\w.])/, '***')",
+          "  x = x.replaceAll(/(?<![\\w.-])\\+?\\d[\\d\\s-]{8,}\\d(?![\\w.-])/, '***')",
           "  x }",
           // Only what people wrote goes to the extractor: Sentinel posts, button clicks and review messages are left out so they can never become knowledge
           "def H = M.findAll { it instanceof Map && it.text && !(it.bot_id || it.user == 'U0CLTELV78D' || it.subtype == 'bot_message' || it.subtype == 'channel_join') }",
@@ -139,7 +139,7 @@ export default automation(
           "  x = x.replaceAll(/(?i)(token|password|passwd|secret|api[_-]?key|cookie|authorization|client[_-]?secret)([\\s:=\"']+)(?!bearer\\b)[^\\s\"',}]{6,}/, '$1$2***')",
           "  x = x.replaceAll(/\\b(sk[-_]|xox[abprs]-|ghp_|AKIA)[A-Za-z0-9_-]{8,}/, '***')",
           "  x = x.replaceAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/, '***@***')",
-          "  x = x.replaceAll(/(?<![\\w.])\\+?\\d[\\d\\s-]{8,}\\d(?![\\w.])/, '***')",
+          "  x = x.replaceAll(/(?<![\\w.-])\\+?\\d[\\d\\s-]{8,}\\d(?![\\w.-])/, '***')",
           "  x }",
           "def R = (binding.hasVariable('responses') && responses instanceof List) ? responses : []",
           "def texts = R.collect { (it instanceof Map && it.text != null) ? it.text.toString() : '' }.findAll { it && !(it =~ /^Executing the tool /) }",

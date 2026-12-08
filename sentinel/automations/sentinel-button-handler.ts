@@ -4,11 +4,12 @@ const SLACK = "6b07126be1098f3f51e57be4";
 const RECORD_ANSWER = "6b07c39977940a619451d4da";
 const KNOWLEDGE_CAPTURE = "6b17d441a29d2327b5b36592";
 const KNOWLEDGE_REVIEW = "6b17d3f5ac74c801b7226027";
+const DEBUG = "6b17e63ba29d2327b5b425b1"; // sentinel · debug (runs the Diagnoser; minutes, so called async)
 
 export default automation(
   {
     name: "sentinel · button-handler",
-    description: "Sentinel Flow B (buttons). A click on a Sentinel post reaches this automation because the button's action_id is <this automation id>_<n>. One branch per button: records the decision through tool-record-answer, replies in the thread with what happened next, and marks the post with a reaction. Buttons: 1 Expected, 2 Known/tracked, 3 Being worked on, 4 Needs devs, 5 Fixed, 6 Not sure; on knowledge review posts 8 Approve, 9 Reject. Expected and Fixed also start knowledge capture. Tag: alert-monitoring.",
+    description: "Sentinel Flow B (buttons). A click on a Sentinel post reaches this automation because the button's action_id is <this automation id>_<n>. One branch per button: records the decision through tool-record-answer, replies in the thread with what happened next, and marks the post with a reaction. Buttons: 1 Expected, 2 Known/tracked, 3 Being worked on, 4 Needs devs, 5 Fixed, 6 Not sure, 7 Debug (starts sentinel · debug); on knowledge review and diagnosis posts 8 Approve, 9 Reject. Expected and Fixed also start knowledge capture. Tag: alert-monitoring.",
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: appEvent("slack", "slack_on_button_click", {}, { connectionId: SLACK }),
   },
@@ -45,7 +46,7 @@ export default automation(
         "def rootTs = (P.threadTs ?: threadTs).toString()",
         "def channel = (ev.channel instanceof Map && ev.channel.id) ? ev.channel.id.toString() : ((cont.channel_id ?: 'C0ALG4DKU72').toString())",
         "def u = (ev.user instanceof Map) ? ev.user : [:]",
-        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId, clickKind: ((a0.action_id ?: '').toString() =~ /_(8|9)$/) ? 'knowledge_review' : 'answer']",
+        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId, clickKind: ((a0.action_id ?: '').toString() =~ /_(8|9)$/) ? 'knowledge_review' : (((a0.action_id ?: '').toString() =~ /_7$/) ? 'debug_status' : 'answer')]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
@@ -137,6 +138,15 @@ export default automation(
               text: `<@${m.result.actor}> is not sure about this one. ${rec.recorded} <!subteam^S0B23CF34HK> can someone else say whether this is expected, tracked, being worked on, or needs devs?` }, { connectionId: SLACK });
             // 🤔 on the post: still open
             op("slack", "slack_reactions_add", { channel: m.result.channel, timestamp: m.result.rootTs, name: "thinking_face" }, { connectionId: SLACK, onError: "CONTINUE" });
+          },
+        },
+        {
+          name: "7 Debug",
+          when: endsWith(t.actions[0].action_id, "_7"),
+          then: () => {
+            // The debug automation posts its own "Debugging…" note and the diagnosis in the thread
+            op("callables", "callables_call_automation", { automationId: DEBUG, version: "-1", synchronous: false,
+              parameters: { issueId: m.result.issueId, actorSlackId: m.result.actor } }, { onError: "CONTINUE" });
           },
         },
         {
