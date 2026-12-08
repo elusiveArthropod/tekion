@@ -55,16 +55,21 @@ Answer with ONE JSON object and nothing else: no prose, no code fences.
   "cluster": "access_context | missing_stale_config | payload_capacity | other",
   "actionAutomationId": "the 24-character id of the automation whose owner must act (e.g. the called automation that is not deployed); the failing automation's id when the fix is in it; empty if unsure",
   "devGroup": { "team": "name from get_dev_teams", "mention": "<!subteam^ID>", "why": "one line" } or null,
-  "slackText": "the message for the thread, in Slack mrkdwn (single *bold*, `code`, no headings, no tables), max 2500 characters"
+  "slackText": "SHORT message for the thread, Slack mrkdwn (single *bold*, `code`, no headings, no tables), at most 700 characters",
+  "details": "the FULL write-up (all evidence, the chain you walked, what you ruled out), same mrkdwn, at most 3000 characters; posted only when someone asks for details"
 }
 
-Write slackText in this shape:
+Your whole reply is that JSON object. Do not write any explanation before or after it: put your reasoning in "details".
 
-*Root cause* _(label)_: one or two sentences.
+Write slackText short, people skim it. In this shape and no longer:
+
+*Root cause* _(label)_: one or two plain sentences.
 *Evidence:*
-• bullet
-• bullet
-*Next:* the action and who.
-*Verify:* the check.
+• the single most decisive fact
+• at most two more, only if they change the conclusion
+*Next:* one line, the action and who.
+*Verify:* one line.
+
+Use ids only where someone needs them to act (the node, the automation to deploy). Everything else goes in details.
 
 For needs_info, start with *How far I got* and end with *Needed:* what and from whom. For expected, say why the failure is expected. Do not tell people which button to click or to close the Issue: Sentinel adds that line itself, and only when the Issue is still open (get_issue state). Do not repeat the automation's name or the outcome in a title line: Sentinel adds the title.

@@ -27,6 +27,7 @@ export default automation(
           countSinceLastAck: { type: "integer", title: "Count Since Last Answer" },
           lastRunUrl: { type: "string", title: "Last Run URL" },
           recentRuns: { type: "string", title: "Recent Runs (JSON)" },
+          lastDebugDetail: { type: "string", title: "Last Debug Details", description: "Full write-up of the last Debug diagnosis, if any." },
         },
       },
     }),
@@ -95,13 +96,13 @@ export default automation(
         found: { type: "boolean", title: "Found" }, issueId: { type: "string", title: "Issue Id" }, summary: { type: "string", title: "Summary" },
         state: { type: "string", title: "State" }, automationName: { type: "string", title: "Automation Name" }, automationId: { type: "string", title: "Automation Id" },
         errorMessage: { type: "string", title: "Error Message" }, totalCount: { type: "integer", title: "Total Count" }, countSinceLastAck: { type: "integer", title: "Count Since Last Answer" },
-        lastRunUrl: { type: "string", title: "Last Run URL" }, recentRuns: { type: "string", title: "Recent Runs" },
-      }, required: ["found", "issueId", "summary", "state", "automationName", "automationId", "errorMessage", "totalCount", "countSinceLastAck", "lastRunUrl", "recentRuns"] },
+        lastRunUrl: { type: "string", title: "Last Run URL" }, recentRuns: { type: "string", title: "Recent Runs" }, lastDebugDetail: { type: "string", title: "Last Debug Detail" },
+      }, required: ["found", "issueId", "summary", "state", "automationName", "automationId", "errorMessage", "totalCount", "countSinceLastAck", "lastRunUrl", "recentRuns", "lastDebugDetail"] },
       parameters: { issue: issue.objects, runs: runs.objects, regs: regs.objects },
       code: [
         "import groovy.json.JsonOutput",
         "def I = (binding.hasVariable('issue') && issue instanceof List && issue) ? issue[0] : null",
-        "if (!(I instanceof Map)) return [found: false, issueId: '', summary: 'No Sentinel Issue found for that id or thread.', state: '', automationName: '', automationId: '', errorMessage: '', totalCount: 0, countSinceLastAck: 0, lastRunUrl: '', recentRuns: '[]']",
+        "if (!(I instanceof Map)) return [found: false, issueId: '', summary: 'No Sentinel Issue found for that id or thread.', state: '', automationName: '', automationId: '', errorMessage: '', totalCount: 0, countSinceLastAck: 0, lastRunUrl: '', recentRuns: '[]', lastDebugDetail: '']",
         "def p = I.properties ?: [:]",
         "def R = (binding.hasVariable('regs') && regs instanceof List && regs && regs[0] instanceof Map) ? (regs[0].properties ?: [:]) : [:]",
         "def rr = ((binding.hasVariable('runs') && runs instanceof List) ? runs : []).collect { r -> def q = r.properties ?: [:]; [executionId: q.executionId, endTime: q.endTime, errorMessage: ((q.errorMessage ?: '') as String).take(300), exceptionClass: q.exceptionClass, runUrl: q.runUrl, nodeId: q.nodeId, parentExecutionId: q.parentExecutionId] }",
@@ -110,11 +111,11 @@ export default automation(
         "def ownerTxt = ownerIds ? ownerIds.collect { '<@' + it + '>' }.join(', ') : 'none recorded'",
         "def fmt = { v -> try { java.time.Instant.ofEpochMilli(v as Long).atZone(java.time.ZoneId.of('Asia/Kolkata')).format(java.time.format.DateTimeFormatter.ofPattern('dd MMM HH:mm')) } catch (Exception e) { '?' } }",
         "def s = 'Issue ' + I.id + ' | automation: ' + name + ' (' + (p.automationId ?: '') + ') | state: ' + (p.state ?: '') + ' | severity: ' + (p.severity ?: '') + ' | error class: ' + (p.errorClass ?: '') + ' / ' + (p.exceptionClass ?: '') + ' | failures: ' + (p.totalCount ?: 0) + ' total, ' + (p.countSinceLastAck ?: 0) + ' since last answer | first seen ' + fmt(p.firstSeen) + ', last seen ' + fmt(p.lastSeen) + ' | owner: ' + ownerTxt + (p.suppressionType ? (' | suppression: ' + p.suppressionType + (p.suppressedUntil ? (' until ' + fmt(p.suppressedUntil)) : '')) : '') + ' | node: ' + (p.nodeId ?: '') + ' | sample error: ' + ((p.sampleErrorMessage ?: '') as String).take(500) + ' | latest run: ' + (p.lastRunUrl ?: '')",
-        "return [found: true, issueId: I.id.toString(), summary: s, state: (p.state ?: '').toString(), automationName: name, automationId: (p.automationId ?: '').toString(), errorMessage: ((p.sampleErrorMessage ?: '') as String).take(1000), totalCount: (p.totalCount ?: 0) as Integer, countSinceLastAck: (p.countSinceLastAck ?: 0) as Integer, lastRunUrl: (p.lastRunUrl ?: '').toString(), recentRuns: JsonOutput.toJson(rr)]",
+        "return [found: true, issueId: I.id.toString(), summary: s, state: (p.state ?: '').toString(), automationName: name, automationId: (p.automationId ?: '').toString(), errorMessage: ((p.sampleErrorMessage ?: '') as String).take(1000), totalCount: (p.totalCount ?: 0) as Integer, countSinceLastAck: (p.countSinceLastAck ?: 0) as Integer, lastRunUrl: (p.lastRunUrl ?: '').toString(), recentRuns: JsonOutput.toJson(rr), lastDebugDetail: (p.lastDebugDetail ?: '').toString()]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
 
-    return { found: out.result.found, issueId: out.result.issueId, summary: out.result.summary, state: out.result.state, automationName: out.result.automationName, automationId: out.result.automationId, errorMessage: out.result.errorMessage, totalCount: out.result.totalCount, countSinceLastAck: out.result.countSinceLastAck, lastRunUrl: out.result.lastRunUrl, recentRuns: out.result.recentRuns };
+    return { found: out.result.found, issueId: out.result.issueId, summary: out.result.summary, state: out.result.state, automationName: out.result.automationName, automationId: out.result.automationId, errorMessage: out.result.errorMessage, totalCount: out.result.totalCount, countSinceLastAck: out.result.countSinceLastAck, lastRunUrl: out.result.lastRunUrl, recentRuns: out.result.recentRuns, lastDebugDetail: out.result.lastDebugDetail };
   },
 );
