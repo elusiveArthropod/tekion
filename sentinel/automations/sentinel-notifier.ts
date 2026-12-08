@@ -3,7 +3,7 @@ import { automation, schedule, op, RUN, and, eq, ne, isIn, stop } from "@ua/auto
 export default automation(
   {
     name: "sentinel · notifier",
-    description: "Sentinel Flow A step 1. Every 5 minutes: fetch the automation runs that FAILED in the last 10 minutes (deployed runs only: RUN_TIME_TYPE DEFAULT, so builder tests and in-memory agent runs stay out), fetch the failed nodes of exactly those runs for the error details, and store ONE Sentinel Failed Run record per run in one bulk write. Runs already stored by an earlier overlapping tick are skipped; a run whose failed-node rows are not indexed yet (under 3 minutes old) is left for the next tick. No Slack, no AI. Tag: alert-monitoring.",
+    description: "Sentinel Flow A step 1. Every 5 minutes: fetch the automation runs that FAILED in the last 10 minutes (DEFAULT and IN_MEMORY runs, the same failures #tekion-uat-alert reports; builder test runs never reach analytics), fetch the failed nodes of exactly those runs for the error details, and store ONE Sentinel Failed Run record per run in one bulk write. Runs already stored by an earlier overlapping tick are skipped; a run whose failed-node rows are not indexed yet (under 3 minutes old) is left for the next tick. No Slack, no AI. Tag: alert-monitoring.",
     settings: { enableNodeLevelLogging: true, enableRunLogging: true, enableVariableLogging: true, route: { default: false, tierName: "global" } },
     trigger: schedule({ cron: "INTERVAL", sequential: false, interval: 5, frequency: "MINUTES" }),
   },
@@ -28,7 +28,7 @@ export default automation(
       ],
       filter: and(
         eq("STATUS", "FAILED"),
-        eq("RUN_TIME_TYPE", "DEFAULT"),
+        // every deployed run type: DEFAULT and IN_MEMORY (callables a scheduled parent runs, as #tekion-uat-alert alerts them); builder test runs are not in analytics
         ne("WORKFLOW_ID", "6b071c56e61cdd44b6f3050f"),
         ne("WORKFLOW_ID", "68b827559a4a9d0149caa07d"),
         ne("WORKFLOW_ID", "6857dea0c42da15675ef3827"),
