@@ -118,14 +118,17 @@ export default automation(
             blocks: [
               { type: "header", text: { type: "plain_text", text: msg.result.headline, emoji: true } },
               { type: "section", text: { type: "mrkdwn", text: msg.result.body } },
+              // Two rows so every button shows (Slack hides buttons past ~5 in a row behind "+ N more")
               { type: "actions", block_id: "sentinel_answer", elements: [
                 { type: "button", text: { type: "plain_text", text: "Expected", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_1", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Known · tracked", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_2", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Being worked on", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_3", value: msg.result.issueId },
-                { type: "button", text: { type: "plain_text", text: "Needs devs", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_4", value: msg.result.issueId, style: "primary" },
                 { type: "button", text: { type: "plain_text", text: "Fixed", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_5", value: msg.result.issueId },
+              ] },
+              { type: "actions", block_id: "sentinel_next", elements: [
+                { type: "button", text: { type: "plain_text", text: ":mag: Debug", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_7", value: msg.result.issueId, style: "primary" },
+                { type: "button", text: { type: "plain_text", text: "Needs devs", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_4", value: msg.result.issueId },
                 { type: "button", text: { type: "plain_text", text: "Not sure", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_6", value: msg.result.issueId },
-                { type: "button", text: { type: "plain_text", text: ":mag: Debug", emoji: true }, action_id: "6b07c40fe61cdd44b6fbaf40_7", value: msg.result.issueId },
               ] },
             ],
           }, { connectionId: SLACK });

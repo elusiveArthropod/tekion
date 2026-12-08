@@ -190,3 +190,4 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - Sentry v11 published: draft_delivery tool + rule 12.
 - Still in force: channel = safety channel C0ALG4DKU72 (config slackChannelId; reply-handler filters on it); delivery Post = testing mode (never sends to C0A1EPNSLJ1) until a separate explicit go.
 - Next: user monitors 2-3 h, then switch to the main Sentinel channel (config slackChannelId + reply-handler channel filter + Slack app membership).
+- 2026-12-08: poster v7 deployed: answer buttons split in two rows (Expected/Known/Working/Fixed; Debug [primary]/Needs devs/Not sure) — Slack hid buttons 6-7 behind '+2 more'; Needs devs no longer the highlighted one.
