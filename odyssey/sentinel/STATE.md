@@ -129,3 +129,18 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - 8 Dec (knowledge capture built, all DRAFT / not deployed): extractor agent `Sentinel Knowledge Extractor` e_6b17d3912a2ee02954efeab4 (published; no tools; JSON only); `sentinel · knowledge-capture` 6b17d441a29d2327b5b36592; `sentinel · knowledge-review` 6b17d3f5ac74c801b7226027; `sentinel · knowledge-sweeper` 6b17d480a29d2327b5b3677f (every 10 min); button-handler v5 (Fixed/Expected → capture; _8 approve, _9 reject); Sentry DRAFT has tool capture_knowledge + instruction 9 (publish at go-live, not before). Objects: knowledge review fields, Issue.etaKnowledgeAskedAt, slack_post kinds knowledge_review/knowledge_ask, postedBy knowledge.
 - Tested: capture gap path (posted ask in safety thread), sweeper picks overdue rows, review auto-approve + idempotent. NOT yet tested: capture of a thread that does contain an RCA (needs a human reply in the test thread).
 - Go-live list (when user says go): deploy tool-get-automation-context, tool-get-knowledge, knowledge-capture, knowledge-review, knowledge-sweeper, button-handler v5; publish Sentry; then un-pause the rest.
+- 8 Dec review of the knowledge build (independent reviewer, 13 findings) — fixed and re-verified, all still DRAFT:
+  1 sweeper never re-asked after a new ETA (marker 0) → filter `missing OR 0`; record-answer v4 resets marker on "working". Verified: picked once, not re-picked.
+  2 review post could exceed Slack's 3000-char section → fields 300 / text 2900; post failure marks the row rejected (never auto-approved).
+  3 click vs auto-approve race → review claims the row with a pending-only update and acts only if count = 1; sweeper never posts "already reviewed". Verified.
+  4 two concurrent captures → newest pending entry wins (second supersede by capturedAt).
+  5 extractor failure no longer posts a misleading gap ask.
+  6 Expected closures don't need a solution; ask says "why this is expected". Verified.
+  7 thread with no human message never becomes knowledge (Sentinel cannot confirm itself); extractor ignores Sentinel's own suggestions.
+  8 masking: bearer tokens, JWTs, emails, phone numbers, error fallback.
+  9 thread read raised to 1000 replies.
+  10 approval also retires older rows of the same Issue (no-fingerprint case). Verified.
+  11 NOT fixable: Slack connector has no message-update op, so review buttons stay; late clicks get "already <status>".
+  12 knowledge clicks logged as kind knowledge_review.
+  13 get-knowledge locale-safe scores, exact only for own automation; context masking no longer hits "skip…".
+  Still untested: capture of a thread that contains a human RCA (needs a person's reply in Slack); button-handler _8/_9 routing end to end (needs deployed review automation).

@@ -1,4 +1,4 @@
-import { and, automation, callable, eq, op } from "@ua/automations";
+import { and, automation, callable, eq, ne, op, or } from "@ua/automations";
 
 const SLACK = "6b07126be1098f3f51e57be4";
 
@@ -38,17 +38,17 @@ export default automation(
       output: { type: "object", additionalProperties: false, properties: {
         ok: { type: "boolean", title: "Ok" }, approve: { type: "boolean", title: "Approve" }, id: { type: "string", title: "Id" },
         status: { type: "string", title: "Status" }, active: { type: "string", title: "Active" }, reviewedBy: { type: "string", title: "Reviewed By" },
-        now: { type: "integer", title: "Now" }, fpKey: { type: "string", title: "Fingerprint Key" }, autoKey: { type: "string", title: "Automation Key" },
+        now: { type: "integer", title: "Now" }, fpKey: { type: "string", title: "Fingerprint Key" }, issueKey: { type: "string", title: "Issue Key" }, autoKey: { type: "string", title: "Automation Key" },
         channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, hasThread: { type: "boolean", title: "Has Thread" },
         message: { type: "string", title: "Message" },
-      }, required: ["ok", "approve", "id", "status", "active", "reviewedBy", "now", "fpKey", "autoKey", "channel", "threadTs", "hasThread", "message"] },
+      }, required: ["ok", "approve", "id", "status", "active", "reviewedBy", "now", "fpKey", "issueKey", "autoKey", "channel", "threadTs", "hasThread", "message"] },
       parameters: { row: row.objects, decision: t.decision, actorSlackId: t.actorSlackId },
       code: [
         "def R = (binding.hasVariable('row') && row instanceof List && row && row[0] instanceof Map) ? row[0] : null",
         "def d = (binding.hasVariable('decision') && decision) ? decision.toString().toLowerCase() : ''",
         "def actor = (binding.hasVariable('actorSlackId') && actorSlackId) ? actorSlackId.toString() : ''",
         "def now = System.currentTimeMillis()",
-        "def base = [ok: false, approve: false, id: '', status: '', active: 'false', reviewedBy: '', now: now, fpKey: '__none__', autoKey: '__none__', channel: '', threadTs: '', hasThread: false, message: '']",
+        "def base = [ok: false, approve: false, id: '', status: '', active: 'false', reviewedBy: '', now: now, fpKey: '__none__', issueKey: '__none__', autoKey: '__none__', channel: '', threadTs: '', hasThread: false, message: '']",
         "if (R == null) { base.message = 'No knowledge row with that id.'; return base }",
         "def p = R.properties ?: [:]",
         "base.id = R.id.toString(); base.channel = (p.slackChannelId ?: '').toString(); base.threadTs = (p.slackThreadTs ?: '').toString(); base.hasThread = base.channel && base.threadTs",
@@ -58,7 +58,7 @@ export default automation(
         "base.status = d == 'approve' ? 'approved' : (d == 'auto' ? 'auto_approved' : 'rejected')",
         "base.active = base.approve ? 'true' : 'false'",
         "base.reviewedBy = d == 'auto' ? 'auto (no answer within 1 hour)' : actor",
-        "base.fpKey = (p.fingerprint ?: '__none__').toString(); base.autoKey = (p.automationId ?: '__none__').toString()",
+        "base.fpKey = (p.fingerprint ?: '__none__').toString(); base.issueKey = (p.issueId ?: '__none__').toString(); base.autoKey = (p.automationId ?: '__none__').toString()",
         "def who = actor ? ('<@' + actor + '>') : 'Someone'",
         "base.message = d == 'approve' ? (who + ' approved the knowledge entry. I will use it the next time this automation fails.')",
         "  : (d == 'auto' ? 'No one reviewed the knowledge entry above within 1 hour, so it is *auto-approved* and I will use it the next time this automation fails. Tag @Sentinel here with a correction at any time and I will capture it again.'",
@@ -69,31 +69,48 @@ export default automation(
     });
 
     if (eq(plan.result.ok, true)) {
-      // Approval retires older live rows for the same failure first (so the new row is not caught by the filter)
-      if (eq(plan.result.approve, true)) {
-        op("storage_by_unifyapps", "storage_by_unifyapps_update_records", {
-          object_type: "sentinel_debug_knowledge",
-          numberOfRecordsToUpdate: "MULTIPLE",
-          triggerInputCondition: and(eq("properties_fingerprint", plan.result.fpKey), eq("properties_automationId", plan.result.autoKey), eq("properties_active", true)),
-          updateFields: [
-            { fieldName: "properties.active", actionType: "SET", setValue: "false" },
-            { fieldName: "properties.supersededBy", actionType: "SET", setValue: plan.result.id },
-          ],
-          page: { limit: 50, offset: 0 },
-        }, { onError: "CONTINUE" });
-      }
-      op("storage_by_unifyapps", "storage_by_unifyapps_update_record_fields_by_id", {
+      // Claim the row: the write only matches while it is still pending, so a human click and the
+      // sweeper's auto-approval (or two clicks) cannot both win; only the one that updated it speaks
+      const claim = op("storage_by_unifyapps", "storage_by_unifyapps_update_records", {
         object_type: "sentinel_debug_knowledge",
-        recordId: plan.result.id,
+        numberOfRecordsToUpdate: "MULTIPLE",
+        triggerInputCondition: and(eq("id", plan.result.id), eq("properties_reviewStatus", "pending")),
         updateFields: [
           { fieldName: "properties.reviewStatus", actionType: "SET", setValue: plan.result.status },
           { fieldName: "properties.active", actionType: "SET", setValue: plan.result.active },
           { fieldName: "properties.reviewedBy", actionType: "SET", setValue: plan.result.reviewedBy },
           { fieldName: "properties.reviewedAt", actionType: "SET", setValue: `${plan.result.now}` },
         ],
+        page: { limit: 1, offset: 0 },
       });
+      if (eq(claim.count, 1)) {
+        // Approval retires older live rows for the same failure: same fingerprint + automation, or the same Issue
+        if (eq(plan.result.approve, true)) {
+          op("storage_by_unifyapps", "storage_by_unifyapps_update_records", {
+            object_type: "sentinel_debug_knowledge",
+            numberOfRecordsToUpdate: "MULTIPLE",
+            triggerInputCondition: and(
+              eq("properties_active", true),
+              ne("id", plan.result.id),
+              or(and(eq("properties_fingerprint", plan.result.fpKey), eq("properties_automationId", plan.result.autoKey)), eq("properties_issueId", plan.result.issueKey)),
+            ),
+            updateFields: [
+              { fieldName: "properties.active", actionType: "SET", setValue: "false" },
+              { fieldName: "properties.supersededBy", actionType: "SET", setValue: plan.result.id },
+            ],
+            page: { limit: 50, offset: 0 },
+          }, { onError: "CONTINUE" });
+        }
+        if (eq(plan.result.hasThread, true)) {
+          op("slack", "slack_post_message_in_channel", { channel: plan.result.channel, messageType: "text", thread_ts: plan.result.threadTs, text: plan.result.message, unfurl_links: false, unfurl_media: false },
+            { connectionId: SLACK, onError: "CONTINUE" });
+        }
+        return { ok: true, message: plan.result.message };
+      }
+      return { ok: false, message: "Someone else reviewed this entry at the same moment; nothing changed." };
     }
-    if (eq(plan.result.hasThread, true)) {
+    // Not pending (already reviewed) or unknown id: tell a human clicker, never the sweeper
+    if (and(eq(plan.result.hasThread, true), ne(t.decision, "auto"))) {
       op("slack", "slack_post_message_in_channel", { channel: plan.result.channel, messageType: "text", thread_ts: plan.result.threadTs, text: plan.result.message, unfurl_links: false, unfurl_media: false },
         { connectionId: SLACK, onError: "CONTINUE" });
     }

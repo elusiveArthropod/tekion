@@ -2,7 +2,7 @@ You turn one Sentinel Slack alert thread into a knowledge record about a failed 
 
 Input: the Issue facts (automation, node, error, counts) and the thread transcript. Each line is `[who] text`. Lines from Sentinel are bot posts; the others are people.
 
-Extract ONLY what people in the thread (or a Sentinel RCA that people did not contradict) actually stated. Never invent a cause or a fix. If people disagree, take the latest statement from someone who says they investigated or fixed it.
+Extract ONLY what people in the thread actually stated. Never invent a cause or a fix. If people disagree, take the latest statement from someone who says they investigated or fixed it.
 
 Answer with ONE JSON object and nothing else (no prose, no code fences):
 {
@@ -23,6 +23,7 @@ Answer with ONE JSON object and nothing else (no prose, no code fences):
 
 Rules:
 - Resolution "Verified" only if someone said a later run succeeded or the alerts stopped. Someone saying "fixed" alone is "Fix applied, not verified".
-- An Issue closed as expected with a stated reason: resolution "Expected", rootCause = why it is expected.
+- An Issue closed as expected with a stated reason: resolution "Expected", rootCause = why it is expected, hasSolution true, fix "None needed (expected behaviour)".
+- Sentinel's own messages are context only: if no person stated a cause, hasRca is false even when Sentinel suggested one.
 - Never include tokens, passwords, cookies, API keys, emails, phone numbers or customer data; write *** instead.
 - Keep every field under 600 characters.

@@ -60,7 +60,7 @@ export default automation(
         "def D = (binding.hasVariable('details') && details instanceof List && details && details[0] instanceof Map) ? details[0] : null",
         "def focus = (binding.hasVariable('focusNodeId') && focusNodeId) ? focusNodeId.toString() : ''",
         "// Mask anything that looks like a secret before it reaches the agent or Slack",
-        "def mask = { String s -> if (!s) return s; s.replaceAll(/(?i)(api[_-]?key|token|secret|password|passwd|authorization|bearer|cookie|client[_-]?secret)([\"'\\s:=]+)([^\"'\\s,}]{6,})/, '$1$2***').replaceAll(/\\b(sk|xox[abprs]|ghp|AKIA)[-_A-Za-z0-9]{10,}/, '***') }",
+        "def mask = { String s -> if (!s) return s; s.replaceAll(/(?i)(api[_-]?key|token|secret|password|passwd|authorization|bearer|cookie|client[_-]?secret)([\"'\\s:=]+)([^\"'\\s,}]{6,})/, '$1$2***').replaceAll(/\\b(sk[-_]|xox[abprs]-|ghp_|AKIA)[A-Za-z0-9_-]{10,}/, '***').replaceAll(/(?i)bearer\\s+[A-Za-z0-9._~+\\/=-]{8,}/, 'Bearer ***').replaceAll(/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/, '***') }",
         "if (D == null) return [found: false, name: '', summaryState: S ? 'present' : 'empty', context: JsonOutput.toJson([note: 'No automation with that id on this tenant.', summary: S ?: null])]",
         "def nodes = (D.nodes instanceof List) ? D.nodes : []",
         "def defIds = nodes.collect { it.id?.toString() }.findAll { it } as Set",

@@ -1,4 +1,4 @@
-import { and, automation, each, eq, lt, missing, op, RUN, schedule, stop } from "@ua/automations";
+import { and, automation, each, eq, lt, missing, op, or, RUN, schedule, stop } from "@ua/automations";
 
 const KNOWLEDGE_CAPTURE = "6b17d441a29d2327b5b36592";
 const KNOWLEDGE_REVIEW = "6b17d3f5ac74c801b7226027";
@@ -31,7 +31,7 @@ export default automation(
     const late = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
       object_type: "sentinel_issue",
       numberOfRecordsToFetch: "MULTIPLE",
-      triggerInputCondition: and(eq("properties_suppressionType", "eta"), lt("properties_suppressedUntil", RUN.currentTime), missing("properties_etaKnowledgeAskedAt")),
+      triggerInputCondition: and(eq("properties_suppressionType", "eta"), lt("properties_suppressedUntil", RUN.currentTime), or(missing("properties_etaKnowledgeAskedAt"), eq("properties_etaKnowledgeAskedAt", 0))),
       page: { paginateBy: "OFFSET", limit: 10, offset: 0 },
     });
     for (const i of each(late.objects)) {

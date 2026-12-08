@@ -28,8 +28,8 @@ export default automation(
         issueId: { type: "string", title: "Issue Id" }, actor: { type: "string", title: "Actor" }, actorName: { type: "string", title: "Actor Name" },
         channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, rootTs: { type: "string", title: "Root Ts" },
         ok: { type: "boolean", title: "Ok" }, now: { type: "integer", title: "Now" }, clickTs: { type: "string", title: "Click Ts" }, label: { type: "string", title: "Label" },
-        value: { type: "string", title: "Value" },
-      }, required: ["issueId", "actor", "actorName", "channel", "threadTs", "rootTs", "ok", "now", "clickTs", "label", "value"] },
+        value: { type: "string", title: "Value" }, clickKind: { type: "string", title: "Click Kind" },
+      }, required: ["issueId", "actor", "actorName", "channel", "threadTs", "rootTs", "ok", "now", "clickTs", "label", "value", "clickKind"] },
       parameters: { event: t, post: post.objects },
       code: [
         "def ev = (binding.hasVariable('event') && event instanceof Map) ? event : [:]",
@@ -45,7 +45,7 @@ export default automation(
         "def rootTs = (P.threadTs ?: threadTs).toString()",
         "def channel = (ev.channel instanceof Map && ev.channel.id) ? ev.channel.id.toString() : ((cont.channel_id ?: 'C0ALG4DKU72').toString())",
         "def u = (ev.user instanceof Map) ? ev.user : [:]",
-        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId]",
+        "return [issueId: issueId, actor: (u.id ?: '').toString(), actorName: (u.name ?: u.username ?: '').toString(), channel: channel, threadTs: threadTs, rootTs: rootTs, ok: issueId.length() > 0, now: System.currentTimeMillis(), clickTs: 'click-' + ((a0.action_ts ?: System.currentTimeMillis()).toString()), label: label, value: valueId, clickKind: ((a0.action_id ?: '').toString() =~ /_(8|9)$/) ? 'knowledge_review' : 'answer']",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
     });
@@ -165,7 +165,7 @@ export default automation(
       // Remember the click as a Slack event on this Issue
       op("storage_by_unifyapps", "storage_by_unifyapps_create_record", {
         object_type: "sentinel_slack_post",
-        record: { channelId: m.result.channel, ts: m.result.clickTs, threadTs: m.result.threadTs, kind: "answer", issueId: m.result.issueId, postedBy: "handler", postedAt: m.result.now, text: `button: ${m.result.label} by ${m.result.actorName}` },
+        record: { channelId: m.result.channel, ts: m.result.clickTs, threadTs: m.result.threadTs, kind: m.result.clickKind, issueId: m.result.issueId, postedBy: "handler", postedAt: m.result.now, text: `button: ${m.result.label} by ${m.result.actorName}` },
       }, { onError: "CONTINUE" });
     } else {
       // Not one of our posts (no Issue behind it): tell the clicker, change nothing
