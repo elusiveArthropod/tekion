@@ -1,0 +1,18 @@
+{"steps":[
+{"tool":"create_object","args":{"name":"Sentinel Dev Team","id":"sentinel_dev_team","pluralName":"Sentinel Dev Teams","tags":["alert-monitoring"],
+ "description":"UnifyApps dev teams and Slack user groups, with the issue areas each one handles. Sentinel's diagnoser reads it to pick the dev group to tag in a #tekion-delivery draft. Source: 'UnifyApps Dev Teams - Slack Group Codes and Issues' sheet (Dec 2026).",
+ "fields":{
+  "teamName":{"type":"string","title":"Team Name"},
+  "handle":{"type":"string","title":"Slack Handle"},
+  "slackGroupIds":{"type":"array","items":{"type":"string"},"title":"Slack Group Ids"},
+  "kind":{"type":"string","title":"Kind","enum":["dev_team","other_group"]},
+  "issueAreas":{"type":"string","title":"Issue Areas"},
+  "exampleIssues":{"type":"string","title":"Example Issues"},
+  "taggedIn":{"type":"string","title":"Tagged In (clients)"},
+  "approxTags":{"type":"integer","title":"Approx. Tags Jun-Dec 2026"},
+  "certainty":{"type":"string","title":"Certainty","enum":["known","unclear"]},
+  "active":{"type":"boolean","title":"Active"}
+ },
+ "required":["teamName","kind"],
+ "indexes":[{"fields":[{"field":"kind","direction":"asc"}]}]
+}}]}

@@ -41,6 +41,10 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 55 | 7 Dec | An automation can have several owners: registry field ownerSlackIds (list); Sentry adds, removes or replaces owners from a tagged thread message. Old single owner fields removed (no values existed). Escalation and reopen posts tag the owners, else @tekion-product | user | 52 |
 | 56 | 7 Dec | #tekion-delivery drafts: cc list is confirmed with the user each time; anyone in the thread can approve; Sentinel is in the channel; NEVER post there during testing | user | |
 | 58 | 7 Dec | Nothing goes live until the user has reviewed every automation and the open gaps are filled; un-pausing needs the user's explicit go | user | |
+| 59 | 8 Dec | Gap 49 closed: the "Sentinel Automation Debugging Field Guide" PDF is the diagnoser's method, as platform skill `sentinel-debugging-field-guide` (e_6b17ccdd2a2ee02954efe47c, unattached until the diagnoser agent exists; repo copy sentinel/agent/skills/). Adapted: Sentinel tools per input, 15-call / 5-parent budget, outcome mapping to decision 48, dev-group routing | user PDF | 49 |
+| 60 | 8 Dec | Gap 50 closed: automation context = Get Workflow Summary (always called) + Get automation details (live definition, always called). Summary marked present / empty / stale (stale = its node ids do not match the definition). Tool `sentinel · tool-get-automation-context` 6b17cc7fa29d2327b5b3213f, saved as DRAFT only, tested on 4 cases | user + probe: 82/100 sampled automations have no summary; some summaries are stale | 50 |
+| 61 | 8 Dec | Gap 57 closed (provisional): object `sentinel_dev_team` holds the user's team sheet: 43 dev_team rows + 23 other_group rows (Single-use codes row skipped); the diagnoser picks only kind=dev_team, never other_group/unclear on its own; overlap tiebreaks in the skill await confirmation (Q65) | user sheet | 57 |
+| 62 | 8 Dec | Run evidence comes from analytics WORKFLOW_NODE_EXECUTION (INPUTS and OUTPUTS per node are queryable), not Fetch Run Details (that only reads live executions: finished runs return "not found") | probe | |
 | 44 | 7 Dec | Sentinel builds its OWN diagnosis: walk the failure like a person does (expected? → error → input-caused? → parent chain) to an RCA, post it in the thread or raise to devs. Nothing taken from Control Tower | user | 42 |
 
 ## Open questions
@@ -52,9 +56,14 @@ See the "Decisions & Open Qs" tab of the sheet (Alert_Agent_Case_Tracker, 40 row
 | 40 | Slack app URLs: Interactivity and Event Subscriptions must point at connection `6b07126be…` webhooks; no click or reply has reached the platform | user / Jay | buttons, thread replies | open |
 | 41 | Resume: everything, or notifier + grouper only? | user | restart | open |
 | 43 | ~~Control Tower data access~~ | | | dropped (44) |
-| 49 | PARKED: golden cases (how the team debugs real alerts) | user | diagnosis accuracy tests | parked, ask user again later |
-| 57 | PARKED: which dev group to tag in #tekion-delivery per area (runtime, agents, connectors, infra…) | user | delivery drafts | parked, ask user again later |
-| 50 | PARKED: automation details: where the agent gets how an automation works (written description, definition, or both) | user | tracing bad values to the step that made them | parked, ask user again later |
+| 49 | ~~golden cases~~ method closed by 59; eval runs still open as 63 | | | closed (59) |
+| 57 | ~~dev group per area~~ | | | closed (61) |
+| 50 | ~~automation details~~ | | | closed (60) |
+| 63 | Golden-case evals: the PDF's 10 cases have no run ids. Give failed-run links (Finance pre-prod, still within log retention) for 5+ cases with their known RCA so the diagnoser can be scored | user | diagnoser accuracy test | open |
+| 64 | S0B23CF34HK: Sentinel config calls it "Product team (FDSE + manager)" and tags it as @tekion-product; the team sheet calls it "DevOps group (Tekion deployments)". Which is right, and what is the tekion-product group id? | user | every product tag (poster, button-handler not_sure) | open |
+| 65 | Confirm the overlap tiebreaks in the skill (runs stuck → Workflow Runs; scheduler → Scheduler Devs; StarRocks/SQL → Analytics Backend; indexer → indexing-devs; etc.) | user | delivery drafts | open |
+| 66 | Duplicate check: may the diagnoser read #tekion-delivery history (and later Atlas, Q11) to find an existing thread/ticket, or only Sentinel's own Known Issues? | user | step 1 of the guide | open |
+| 67 | Automations with node logging off have no INPUTS/OUTPUTS: report as Unknown, or also suggest the owner turn on error-only logging? | user | steps 3-5 of the guide | open |
 
 ## Proposed, not yet decided
 - Diagnosis design (7 Dec): evidence tools + investigator agent with a step budget, compare with last good run, structured RCA object, shadow mode first. Awaiting user answers.
@@ -99,7 +108,7 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - 7 Dec: briefly un-paused for a go-live check, then ALL 10 automations re-paused on the user's instruction (not reviewed yet; gaps first). Do NOT un-pause anything without the user's explicit go after their review.
 - 7 Dec go-live check (since reverted): test rows cleared; notifier v15, grouper v3, poster v5, ask-sentry deployed; tools and handlers live; registry-sync left paused; test-failure live (callable only). First live check: test failure 18:00 UTC → stored, grouped, posted by the scheduled runs with no manual step; 0 failed runs of our own.
 - Waiting on user: Slack app event cleanup (keep only app_mention); owner test from Slack; switch to C0CKNN7U4M9 when told.
-- Parked gaps to ask about: 49 golden cases, 50 automation details, 57 dev group per area. Next build: Debug button + diagnoser (decisions 44-48, 51-56).
+- 8 Dec: gaps 49/50/57 closed (decisions 59-62); new open questions 63-67. Built but not live: skill sentinel-debugging-field-guide (unattached), object sentinel_dev_team (66 rows), tool-get-automation-context (draft 6b17cc7f…). Next build: evidence tool get-node-io (analytics INPUTS/OUTPUTS, parent chain, last good run), then the Debug button + diagnoser agent (decisions 44-48, 51-56, 59-62).
 - Where to pick up: fix Slack app URLs (open 40) → resume notifier + grouper → resume poster → verify a button click and a thread reply end to end → build Flow C.
 - What is paused / live: all automations paused; objects, agent (published v3), Slack threads remain.
 - First thing to check: `search_workflows tag alert-monitoring` deployment statuses; run history of each for failures; `needsPost` count before resuming the poster (it will post everything pending at once).
