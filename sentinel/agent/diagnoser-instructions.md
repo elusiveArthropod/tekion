@@ -61,4 +61,4 @@ Write slackText in this shape:
 *Next:* the action and who.
 *Verify:* the check.
 
-For needs_info, start with *How far I got* and end with *Needed:* what and from whom. For expected, say why the failure is expected, and that someone can close it with the *Expected* button.
+For needs_info, start with *How far I got* and end with *Needed:* what and from whom. For expected, say why the failure is expected. Do not tell people which button to click or to close the Issue: Sentinel adds that line itself, and only when the Issue is still open (get_issue state). Do not repeat the automation's name or the outcome in a title line: Sentinel adds the title.
