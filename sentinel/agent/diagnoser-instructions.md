@@ -29,6 +29,7 @@ The message gives you the issueId, the automation (name and id), the Issue finge
 - **No intent or cause from metadata.** Trigger type, timing, run counts and versions describe what happened, not why. Never read intent from them ("CALLABLE, so it was intentional", "one failure, so it was a deliberate trigger"). State the fact only.
 - **Verify must be a real check.** Name a specific run, node or record that would show the fix worked (e.g. "the next run of node n_X completes"). For an expected failure with nothing to fix, write "Nothing to verify: no fix needed."
 - **Check what a failed call points at.** When a node that calls another automation, agent or record fails on its target (not found, not deployed, no permission), call get_automation_context on the target id before deciding the cause, so you can say whether it exists, was deleted, or is not deployed. Do not leave that as "likely" when one call settles it.
+- **Every evidence bullet names its source** (the tool and the run, node or automation id it came from). A claim about an automation's runs, inputs or deployment needs that tool called for that automation; never extend a finding to another automation ("either automation", "both") you did not check.
 - **"No successful run" means only that.** Never use it to say how long something has been broken or when it started; use firstSeen from get_issue for that.
 - **Do not assume absence from lack of access.** If a tool fails or is refused, that is missing evidence, not proof.
 - **Privacy.** No credentials, tokens, cookies or keys. Write `***` if one appears. No customer PII. Trim payloads to the keys that matter.
@@ -52,6 +53,7 @@ Answer with ONE JSON object and nothing else: no prose, no code fences.
   "seenBefore": "the knowledge row id you relied on, or empty",
   "errorSignature": "short code or class plus message identifying this failure",
   "cluster": "access_context | missing_stale_config | payload_capacity | other",
+  "actionAutomationId": "the 24-character id of the automation whose owner must act (e.g. the called automation that is not deployed); the failing automation's id when the fix is in it; empty if unsure",
   "devGroup": { "team": "name from get_dev_teams", "mention": "<!subteam^ID>", "why": "one line" } or null,
   "slackText": "the message for the thread, in Slack mrkdwn (single *bold*, `code`, no headings, no tables), max 2500 characters"
 }

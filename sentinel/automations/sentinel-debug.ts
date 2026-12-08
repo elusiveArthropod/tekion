@@ -169,16 +169,37 @@ export default automation(
     const ans = op("ai_agents_by_unifyapps", "ai_agents_by_unifyapps_invoke_agent", {
       parameters: { aiAgentId: DIAGNOSER, userQuery: ask.result.query, skipApprovalBeforeToolExecution: true },
     }, { onError: "CONTINUE" });
+    // The automation whose owner must act (e.g. a called automation that is not deployed)
+    const act = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
+      input: { type: "object", properties: { responses: { type: "array", title: "Responses", items: { type: "object" } } } },
+      output: { type: "object", additionalProperties: false, properties: { id: { type: "string", title: "Id" } }, required: ["id"] },
+      parameters: { responses: ans.agentResponses },
+      code: [
+        "def R = (binding.hasVariable('responses') && responses instanceof List) ? responses : []",
+        "def texts = R.collect { (it instanceof Map && it.text != null) ? it.text.toString() : '' }.findAll { it && !(it =~ /^Executing the tool /) }",
+        "def raw = texts ? texts[-1] : ''",
+        "def m = (raw =~ /\"actionAutomationId\"\\s*:\\s*\"([0-9a-f]{24})\"/)",
+        "return [id: m.find() ? m.group(1) : '__none__']",
+      ].join("\n"),
+      compile_static: false, captureStdOutput: false,
+    });
+    const actReg = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
+      object_type: "sentinel_workflow_registry",
+      numberOfRecordsToFetch: "MULTIPLE",
+      triggerInputCondition: eq("properties_automationId", act.result.id),
+      page: { paginateBy: "OFFSET", limit: 1, offset: 0 },
+    });
     const plan = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
       input: { type: "object", properties: {
         responses: { type: "array", title: "Responses", items: { type: "object" } }, issueJson: { type: "string", title: "Issue Json" }, owners: { type: "string", title: "Owners" },
         channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" }, actor: { type: "string", title: "Actor" },
+        actReg: { type: "array", title: "Action Registry", items: { type: "object" } },
       } },
       output: { type: "object", additionalProperties: false, properties: {
         ok: { type: "boolean", title: "Ok" }, outcome: { type: "string", title: "Outcome" }, text: { type: "string", title: "Text" },
         saveKnowledge: { type: "boolean", title: "Save Knowledge" }, record: { type: "object", title: "Record" }, capturedAt: { type: "integer", title: "Captured At" },
       }, required: ["ok", "outcome", "text", "saveKnowledge", "record", "capturedAt"] },
-      parameters: { responses: ans.agentResponses, issueJson: ask.result.issueJson, owners: ask.result.owners, channel: gate.result.channel, threadTs: gate.result.threadTs, actor: t.actorSlackId },
+      parameters: { responses: ans.agentResponses, issueJson: ask.result.issueJson, owners: ask.result.owners, channel: gate.result.channel, threadTs: gate.result.threadTs, actor: t.actorSlackId, actReg: actReg.objects },
       code: [
         "import groovy.json.JsonSlurper",
         // masking: credentials and personal data (the diagnoser is told to mask too; this is the backstop)
@@ -199,7 +220,12 @@ export default automation(
         "def I = new JsonSlurper().parseText(issueJson ?: '{}')",
         "def now = System.currentTimeMillis()",
         "def owners = (owners ?: '').toString().split(',').findAll { it }",
+        "// tag the owners of the automation that needs the fix; else the alerted automation's owners; else @tekion-product",
+        "def AR = (binding.hasVariable('actReg') && actReg instanceof List && actReg && actReg[0] instanceof Map) ? (actReg[0].properties ?: [:]) : [:]",
+        "def actOwners = (AR.ownerSlackIds instanceof List) ? AR.ownerSlackIds.collect { it.toString() }.findAll { it ==~ /U[A-Z0-9]{6,}/ } : []",
+        "if (actOwners) owners = actOwners",
         "def tagOwners = owners ? owners.collect { '<@' + it + '>' }.join(' ') : '<!subteam^S0B23CF34HK>'",
+        "def actName = (AR.name && AR.automationId != I.automationId) ? AR.name.toString() : ''",
         "def outcomes = ['expected', 'needs_info', 'needs_action'], labels = ['Confirmed', 'Likely', 'Hypothesis', 'Unknown']",
         "def s = { k, int n -> MASK((X[k] ?: '').toString()).take(n) }",
         "if (!(X.outcome in outcomes) || !X.slackText) {",
@@ -210,7 +236,7 @@ export default automation(
         "def open = !((I.state ?: '') in ['resolved', 'suppressed'])",
         "def body = s('slackText', 2300).replaceAll(/\\*\\*/, '*')",
         "def tail = ''",
-        "if (X.outcome == 'needs_action') tail += '\\n' + tagOwners + ' please take a look.'",
+        "if (X.outcome == 'needs_action') tail += '\\n' + tagOwners + (actName ? (' (' + (actOwners ? 'owners of ' : 'no owner recorded for ') + '*' + actName + '*)') : '') + ' please take a look.'",
         "if (X.outcome == 'needs_info') tail += '\\n' + tagOwners + ' can you help with what is needed above?'",
         "if (X.outcome == 'expected' && open) tail += '\\nIf you agree, click *Expected* on the alert above to close it.'",
         "def dg = (X.devGroup instanceof Map && X.devGroup.team) ? X.devGroup : null",
