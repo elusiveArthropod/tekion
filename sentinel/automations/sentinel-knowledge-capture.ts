@@ -153,7 +153,7 @@ export default automation(
           "  sourceType: 'sentinel_thread', sourceUrl: 'slack:' + channel + '/' + threadTs, slackChannelId: channel, slackThreadTs: threadTs,",
           "  capturedAt: now, capturedBy: 'knowledge-capture (' + why + ')', active: false, reviewStatus: 'pending', reviewDueAt: now + 3600000L]",
           "rec = rec.findAll { k, v -> v != null && v != '' }",
-          "def c = { v -> (v ?: '').toString().take(300) }",
+          "def c = { v -> (v ?: '').toString().take(300).replaceAll(/(?<![<@A-Za-z0-9])(U[A-Z0-9]{8,})(?![A-Za-z0-9>])/, '<@$1>') }",
           "def review = ':books: *Knowledge captured from this thread — please review*\\n' +",
           "  '• *Root cause:* ' + c(rec.rootCause) + ' _(' + rec.evidenceLabel + ')_\\n' +",
           "  '• *Solution:* ' + (c(rec.fix) ?: '-') + '\\n' +",

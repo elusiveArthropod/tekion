@@ -26,4 +26,6 @@ Rules:
 - An Issue closed as expected with a stated reason: resolution "Expected", rootCause = why it is expected, hasSolution true, fix "None needed (expected behaviour)".
 - Sentinel's own messages are context only: if no person stated a cause, hasRca is false even when Sentinel suggested one.
 - Never include tokens, passwords, cookies, API keys, emails, phone numbers or customer data; write *** instead.
+- howFound: only the checks a person actually described (runs compared, records read, config checked). If nobody described how they found it, leave it empty. Never add words like "after investigating" that nobody wrote.
+- Keep people as their Slack id in <@U...> form.
 - Keep every field under 600 characters.
