@@ -180,3 +180,6 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
 - Draft only from a non-rejected diagnosis knowledge row; group and cc must be named by a person (else asks). Preview in thread shows plain names (no pings); exact text saved on the Issue.
 - Testing mode: Post records approved_test and says NOT sent. No op in the code can post to C0A1EPNSLJ1; the live path is added only on the user's go.
 - Blocked: tenant `_at` cookie expired (401). Placeholders `__DELIVERY_DRAFT_ID__` to fill after create.
+- 2026-12-08 later: (the 401 earlier was my mistyped cookie, not expiry.) Fields applied (step9). Created `sentinel · delivery-draft` 6b17f118ac74c801b7239a8a (v1 saved) and `sentinel · tool-draft-delivery` 6b17f11eac74c801b7239a8e (v0 saved); button-handler v9 saved. Fix after first test: automation name from registry; root-cause line = diagnosis headline trimmed to whole sentences; line 2 only says what fails + frequency.
+- Test lane on Run Checks Issue (e_6b17ecfb2a2ee02954f01557): draft COMPLETED (preview posted in safety channel thread; exact text saved; state pending); Post → approved_test, "not posted" note; Cancel after Post → "already handled"; no cc → asks for cc; handle "@ipaas-backend-dev" matched.
+- NOT deployed (deploy blocked pending explicit go). Sentry not yet republished with rule 12 + draft_delivery tool.

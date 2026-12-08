@@ -5,7 +5,7 @@ const RECORD_ANSWER = "6b07c39977940a619451d4da";
 const KNOWLEDGE_CAPTURE = "6b17d441a29d2327b5b36592";
 const KNOWLEDGE_REVIEW = "6b17d3f5ac74c801b7226027";
 const DEBUG = "6b17e63ba29d2327b5b425b1"; // sentinel · debug (runs the Diagnoser; minutes, so called async)
-const DELIVERY = "__DELIVERY_DRAFT_ID__"; // sentinel · delivery-draft (Post / Cancel on a #tekion-delivery draft)
+const DELIVERY = "6b17f118ac74c801b7239a8a"; // sentinel · delivery-draft (Post / Cancel on a #tekion-delivery draft)
 
 export default automation(
   {

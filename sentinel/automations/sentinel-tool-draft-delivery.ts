@@ -1,6 +1,6 @@
 import { automation, callable, op } from "@ua/automations";
 
-const DELIVERY = "__DELIVERY_DRAFT_ID__"; // sentinel · delivery-draft
+const DELIVERY = "6b17f118ac74c801b7239a8a"; // sentinel · delivery-draft
 
 // Sentry tool: a person asks in an Issue thread for the #tekion-delivery draft, naming the dev group and
 // who to cc. Always draft mode: Post / Cancel are only ever a person's button click.

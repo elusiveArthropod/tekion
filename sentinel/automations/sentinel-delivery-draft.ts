@@ -118,6 +118,12 @@ export default automation(
       sortBy: [{ field: "properties_capturedAt", order: "DESC" }],
       page: { paginateBy: "OFFSET", limit: 5, offset: 0 },
     });
+    const reg = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
+      object_type: "sentinel_workflow_registry",
+      numberOfRecordsToFetch: "MULTIPLE",
+      triggerInputCondition: eq("properties_automationId", issue.objects[0].properties.automationId),
+      page: { paginateBy: "OFFSET", limit: 1, offset: 0 },
+    });
     const teams = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
       object_type: "sentinel_dev_team",
       numberOfRecordsToFetch: "MULTIPLE",
@@ -128,7 +134,7 @@ export default automation(
       input: { type: "object", properties: {
         issue: { type: "array", title: "Issue", items: { type: "object" } }, root: { type: "array", title: "Root", items: { type: "object" } },
         runs: { type: "array", title: "Runs", items: { type: "object" } }, know: { type: "array", title: "Knowledge", items: { type: "object" } },
-        teams: { type: "array", title: "Teams", items: { type: "object" } },
+        teams: { type: "array", title: "Teams", items: { type: "object" } }, reg: { type: "array", title: "Registry", items: { type: "object" } },
         group: { type: "string", title: "Group" }, cc: { type: "string", title: "Cc" }, title: { type: "string", title: "Title" },
         ask: { type: "string", title: "Ask" }, note: { type: "string", title: "Note" },
       } },
@@ -136,7 +142,7 @@ export default automation(
         ok: { type: "boolean", title: "Ok" }, reason: { type: "string", title: "Reason" }, channel: { type: "string", title: "Channel" }, threadTs: { type: "string", title: "Thread Ts" },
         draft: { type: "string", title: "Draft" }, preview: { type: "string", title: "Preview" },
       }, required: ["ok", "reason", "channel", "threadTs", "draft", "preview"] },
-      parameters: { issue: issue.objects, root: root.objects, runs: runs.objects, know: know.objects, teams: teams.objects, group: t.group, cc: t.cc, title: t.title, ask: t.ask, note: t.note },
+      parameters: { issue: issue.objects, root: root.objects, runs: runs.objects, know: know.objects, teams: teams.objects, reg: reg.objects, group: t.group, cc: t.cc, title: t.title, ask: t.ask, note: t.note },
       code: [
         "import groovy.json.JsonOutput",
         "import groovy.json.JsonSlurper",
@@ -178,7 +184,8 @@ export default automation(
         "def R = ((binding.hasVariable('runs') && runs instanceof List) ? runs : []).collect { it.properties ?: [:] }",
         "def r = R ? R[0] : [:]",
         "def fmt = { v -> try { java.time.Instant.ofEpochMilli(v as Long).atZone(java.time.ZoneId.of('Asia/Kolkata')).format(java.time.format.DateTimeFormatter.ofPattern('d MMM')) } catch (Exception e) { '' } }",
-        "def name = (p.automationName ?: r.automationName ?: 'automation').toString()",
+        "def G = (binding.hasVariable('reg') && reg instanceof List && reg && reg[0] instanceof Map) ? (reg[0].properties ?: [:]) : [:]",
+        "def name = (p.automationName ?: r.automationName ?: G.name ?: G.automationName ?: 'this').toString()",
         "def autoId = (p.automationId ?: r.automationId ?: '').toString()",
         "def base = 'https://finance.toc.tekioncloud.xyz/p/0/automations/'",
         "def env = 'Pre-Prod env'",
@@ -194,8 +201,9 @@ export default automation(
         "if (errObj.message && errObj.errorMessage == errObj.message) errObj.remove('errorMessage')",
         "def errLines = JsonOutput.prettyPrint(JsonOutput.toJson(errObj)).split('\\n') as List",
         "if (errLines.size() > 15) errLines = errLines.take(14) + ['  ...']",
-        "def head = MASK((k.symptom ?: '').toString()).replaceAll(/\\s+/, ' ').trim().take(400)",
-        "def cause = MASK((k.rootCause ?: '').toString()).replaceAll(/\\s+/, ' ').trim().take(500)",
+        "def sentences = { String x, int max -> def out = '', full = false; (x ?: '').split(/(?<=[.!?])\\s+/).each { sn -> if (full) return; if (!out) out = sn.take(max); else if ((out + ' ' + sn).length() <= max) out += ' ' + sn; else full = true }; out }",
+        "def head = sentences(MASK((k.symptom ?: '').toString()).replaceAll(/\\s+/, ' ').trim(), 350)",
+        "def cause = head ?: sentences(MASK((k.rootCause ?: '').toString()).replaceAll(/\\s+/, ' ').trim(), 350)",
         "def total = (p.totalCount instanceof Number) ? (p.totalCount as long) : 0L",
         "def freq = total > 1 ? ('It has failed ' + total + ' times since ' + fmt(p.firstSeen) + '.') : (total == 1 ? ('It failed on ' + fmt(p.lastSeen ?: p.firstSeen) + '.') : '')",
         "def short_ = arg('title') ?: 'Automation failure'",
@@ -203,7 +211,7 @@ export default automation(
         "def note_ = arg('note')",
         "def L = []",
         "L << ('`' + env + ' | ' + short_.replace('`', '') + '`')",
-        "L << ('<!subteam^' + gid + '> Could you please investigate this failure? The *' + name + '* automation fails' + (node ? (' at node `' + node + '`') : '') + (head ? (': ' + head.replaceAll(/\\.$/, '')) : '') + '. ' + freq).trim()",
+        "L << ('<!subteam^' + gid + '> Could you please investigate this failure? The *' + name + '* automation fails' + (node ? (' at node `' + node + '`') : '') + ' with the error below. ' + freq).trim()",
         "L << ask_",
         "if (note_) L << MASK(note_).take(400)",
         "L << ''",
