@@ -102,12 +102,16 @@ export default automation(
           { fieldName: "properties.postKind", actionType: "SET", setValue: "none" },
         ],
       });
-      // A new "being worked on" date starts a new ETA cycle: the sweeper may ask for the RCA again once it passes
+      // A new "being worked on" date starts a new ETA cycle: the sweeper asks "is it fixed?" again once it passes
       if (eq(plan.result.knownType, "working")) {
         op("storage_by_unifyapps", "storage_by_unifyapps_update_record_fields_by_id", {
           object_type: "sentinel_issue",
           recordId: plan.result.issueId,
-          updateFields: [{ fieldName: "properties.etaKnowledgeAskedAt", actionType: "SET", setValue: "0" }],
+          updateFields: [
+            { fieldName: "properties.etaKnowledgeAskedAt", actionType: "SET", setValue: "0" },
+            { fieldName: "properties.etaFollowupAt", actionType: "SET", setValue: "0" },
+            { fieldName: "properties.etaFollowupCount", actionType: "SET", setValue: "0" },
+          ],
         }, { onError: "CONTINUE" });
       }
       if (eq(plan.result.resetCount, true)) {

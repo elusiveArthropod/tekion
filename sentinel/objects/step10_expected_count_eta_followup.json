@@ -1,0 +1,9 @@
+{"steps":[
+ {"tool":"apply_object_edits","args":{"objectId":"sentinel_issue","edits":[
+  {"op":"update_fields","fields":{"postKind":{"enum":["new","repeat","escalate","reopen","none","expected_count"]}}},
+  {"op":"add_fields","fields":{
+   "etaFollowupAt":{"type":"integer","title":"Last ETA Follow-up At (epoch ms)"},
+   "etaFollowupCount":{"type":"integer","title":"ETA Follow-ups Sent"}}}]}},
+ {"tool":"apply_object_edits","args":{"objectId":"sentinel_slack_post","edits":[{"op":"update_fields","fields":{
+  "kind":{"enum":["issue","repeat","escalation","reopen","incident","question","answer","note","knowledge_review","knowledge_ask","debug_status","diagnosis","delivery_draft","eta_followup"]}}}]}}
+]}
