@@ -172,3 +172,11 @@ Sheet "Assets" tab (every automation, object, agent, connection, channel, webhoo
   - button-handler v8 (branch 7 Debug → debug async; click kind debug_status), poster v6 (7th button ":mag: Debug", action _7). Saved, not deployed.
   - Objects (step8_debug_fields.json): slack_post kind + debug_status, diagnosis; postedBy + diagnoser; Issue fields debugState, lastDebugAt, lastDebugTotalCount, lastDebugTs, lastDebugOutcome.
   - Platform best-practice report errors server-side (No such property: id for class String); not usable.
+
+## 2026-12-08 — #tekion-delivery draft (built locally, NOT yet saved to the tenant)
+- User feedback on Sentry's improvised draft: no "Hey", cc at the END, follow the channel's format. Sentry also wrote a wrong cause and live-pinged @ai-agent-backend.
+- New `sentinel · delivery-draft` (modes draft/post/cancel) + Sentry tool `sentinel · tool-draft-delivery` + button-handler branches `_post` / `_cancel` + Sentry rule 12 + object step9 (Issue delivery* fields, slack_post kind delivery_draft).
+- Format (from Ankit's posts): `Pre-Prod env | <title>` / group tag + "Could you please investigate…" + what/where/frequency / ask / Automation link / Failed run link (activeStep) / trimmed error JSON / Root cause (Sentinel) / cc last.
+- Draft only from a non-rejected diagnosis knowledge row; group and cc must be named by a person (else asks). Preview in thread shows plain names (no pings); exact text saved on the Issue.
+- Testing mode: Post records approved_test and says NOT sent. No op in the code can post to C0A1EPNSLJ1; the live path is added only on the user's go.
+- Blocked: tenant `_at` cookie expired (401). Placeholders `__DELIVERY_DRAFT_ID__` to fill after create.

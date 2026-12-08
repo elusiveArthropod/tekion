@@ -1,0 +1,11 @@
+{"steps":[
+ {"tool":"apply_object_edits","args":{"objectId":"sentinel_slack_post","edits":[{"op":"update_fields","fields":{
+  "kind":{"enum":["issue","repeat","escalation","reopen","incident","question","answer","note","knowledge_review","knowledge_ask","debug_status","diagnosis","delivery_draft"]}}}]}},
+ {"tool":"apply_object_edits","args":{"objectId":"sentinel_issue","edits":[{"op":"add_fields","fields":{
+  "deliveryDraft":{"type":"string","title":"#tekion-delivery Draft (exact text to post)"},
+  "deliveryDraftState":{"type":"string","title":"Delivery Draft State","enum":["pending","approved_test","posted","cancelled"]},
+  "deliveryDraftTs":{"type":"string","title":"Delivery Draft Message Ts"},
+  "deliveryDraftBy":{"type":"string","title":"Delivery Draft Requested By (Slack id)"},
+  "deliveryDecidedBy":{"type":"string","title":"Delivery Draft Approved/Cancelled By (Slack id)"},
+  "deliveryPostedTs":{"type":"string","title":"#tekion-delivery Message Ts"}}}]}}
+]}
