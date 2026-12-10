@@ -168,7 +168,7 @@ export default automation(
         "if (k == null) return bad('There is no confirmed or likely diagnosis for this Issue yet, so there is nothing solid to raise. Click *Debug* on the alert first.')",
         "if (k.reviewStatus == 'rejected') return bad('The last diagnosis for this Issue was rejected, so I will not raise it. Tag @Sentinel with \"debug again\", or tell me the root cause.')",
         // dev group: <!subteam^S..>, a handle or a team name, matched against sentinel_dev_team
-        "def T = ((binding.hasVariable('teams') && teams instanceof List) ? teams : []).collect { it.properties ?: [:] }",
+        "def T = ((binding.hasVariable('teams') && teams instanceof List) ? teams : []).collect { it.properties ?: [:] }.findAll { it.active != false && it.certainty != 'retired' }",
         "def g = arg('group'), gid = '', handle = '', picked = ''",
         "if (!g && (k.ownerTeam ?: '').toString().trim()) { g = k.ownerTeam.toString().trim(); picked = 'proposed by the diagnosis' }",
         "else if (g && arg('groupWhy')) picked = 'picked from the team sheet: ' + MASK(arg('groupWhy')).take(200)",

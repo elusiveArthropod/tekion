@@ -6,7 +6,7 @@ import { and, automation, callable, eq, op } from "@ua/automations";
 export default automation(
   {
     name: "sentinel · tool-get-dev-teams",
-    description: "Sentinel diagnoser tool: the UnifyApps dev teams (name, Slack group ids, issue areas, example issues) the diagnoser may propose when a failure needs devs. Only confirmed dev teams; the proposal is always confirmed by a person. Read-only. Tag: alert-monitoring.",
+    description: "Sentinel diagnoser tool: the UnifyApps dev teams (name, handle, Slack group ids, issue areas, example issues, routing rule) the diagnoser may propose when a failure needs devs. Only confirmed dev teams; the proposal is always confirmed by a person. Read-only. Tag: alert-monitoring.",
     settings: { enableRunLogging: true, enableNodeLevelLogging: true, enableVariableLogging: true },
     trigger: callable({
       setup: { type: "object", properties: {} },
@@ -28,7 +28,7 @@ export default automation(
         "import groovy.json.JsonOutput",
         "def R = (binding.hasVariable('rows') && rows instanceof List) ? rows : []",
         "def L = R.collect { it.properties ?: [:] }.findAll { it.active != false }.collect { p ->",
-        "  [team: p.teamName, handle: (p.handle ?: ''), mention: ((p.slackGroupIds ?: []) as List).collect { '<!subteam^' + it + '>' }.join(' '), areas: ((p.issueAreas ?: '') as String).take(400), examples: ((p.exampleIssues ?: '') as String).take(400)] }",
+        "  [team: p.teamName, handle: (p.handle ?: ''), mention: ((p.slackGroupIds ?: []) as List).collect { '<!subteam^' + it + '>' }.join(' '), areas: ((p.issueAreas ?: '') as String).take(400), examples: ((p.exampleIssues ?: '') as String).take(400), routing: ((p.routing ?: '') as String).take(500)] }",
         "return [count: L.size(), teams: JsonOutput.toJson(L)]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,

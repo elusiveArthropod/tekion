@@ -1,0 +1,5 @@
+{"steps":[
+ {"tool":"apply_object_edits","args":{"objectId":"sentinel_dev_team","edits":[
+  {"op":"update_fields","fields":{"certainty":{"enum":["known","unclear","retired"]}}},
+  {"op":"add_fields","fields":{"routing":{"type":"string","title":"Sentinel Routing Rule"}}}]}}
+]}

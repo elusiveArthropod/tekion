@@ -1,0 +1,598 @@
+{
+ "Dev teams": [
+  {
+   "Team code": "S082AN66QV6",
+   "Team name": "AI Agent backend",
+   "Handle": "@ai-agent-backend",
+   "Issues raised to this team": "AI agents and LLM calls (Bedrock/Azure/Anthropic), agent runtime, context, traces, guardrails/PII, permissions, loop limits, memory automations, agent entity validation, sandbox execution, Slack Publisher (AI Agent), token cost and latency. Knowledge indexing/semantic search routes to @indexing-devs.",
+   "Example issues": "Agent stuck on “Thinking”; Call LLM/Bedrock failures; agent cost/latency spikes; permission or validation errors; memoryProfile automation issues. Knowledge sync and indexing errors route to @indexing-devs.",
+   "Sentinel routing from PDF": "Agent runtime, LLM calls, context, traces, guardrails/PII and permissions; route to @ai-agent-backend. Knowledge indexing/sync, embeddings, vector search and GraphRAG; route to @indexing-devs. Agent-generated SQL syntax issues; route to the owning agent/solution."
+  },
+  {
+   "Team code": "S09242EEN69",
+   "Team name": "Low Code Frontend",
+   "Handle": "@lowcode-frontend",
+   "Issues raised to this team": "UI bugs in app builder and Matrix (tables, forms, filters, repeatables, date pickers, themes, localisation), UI reviews and sign-offs, page health score",
+   "Example issues": "Matrix page renders differently from builder; table filter/sort broken; date picker wrong on mobile; theme not loading; UI sign-off requests",
+   "Sentinel routing from PDF": "Low-code app or CV Hub UI issue; route to @lowcode-frontend. Standard application backend issue; route to @applications-backend."
+  },
+  {
+   "Team code": "S06SV01F99B",
+   "Team name": "Connector Devs",
+   "Handle": "@connector-devs",
+   "Issues raised to this team": "Connections failing or deactivating, OAuth setup, new connector actions, Outlook/Gmail/Teams, Salesforce, NetSuite, Snowflake, MySQL, SFTP, Kafka, MCP connections",
+   "Example issues": "Salesforce connections auto-deactivate; Outlook reply “Cross Server access not allowed”; MCP SSE connection stuck; requests for LeadSquared/Kafka actions",
+   "Sentinel routing from PDF": "Source connector/action, OAuth and connector-side MCP connection; route to @connector-devs. Platform MCP server/tool; route to MCP servers and tools team (handle unverified)."
+  },
+  {
+   "Team code": "S07S9ULDYE6",
+   "Team name": "DevOps Team",
+   "Handle": "@devops-team",
+   "Issues raised to this team": "Environment down or slow, deployments and image tags, config sync / agent setup, new tenants, DNS/CNAME/SSL/IP whitelisting, pod OOM/CPU, infra scaling",
+   "Example issues": "Env down / 502–504; deploy tags on UAT; create new tenant; SSL cert renewal; MongoDB replication timeout; Kafka certs expired",
+   "Sentinel routing from PDF": ""
+  },
+  {
+   "Team code": "S06BW6VBCQ3",
+   "Team name": "Backend Team",
+   "Handle": "@backend-devs",
+   "Issues raised to this team": "Batches of backend bugs to be assigned, prod outages needing BE on a call, platform timeouts, config sync time",
+   "Example issues": "UAT sanity: 31 backend issues to assign; 504 gateway timeouts; config sync over 30 min every deploy; runs can't be cancelled",
+   "Sentinel routing from PDF": "Use @backend-devs for general backend triage only when no more specific team fits."
+  },
+  {
+   "Team code": "S0C5HK06GJF",
+   "Team name": "Platform Devs",
+   "Handle": "@platform-backend",
+   "Issues raised to this team": "Prod down or slow, platform-wide timeouts, high memory/CPU alerts, demo standby, load tests",
+   "Example issues": "Fino prod down 4th time in 3 days; Mongo/Kafka at high memory; Bedrock 403 – all agents down; stand by for investor demo",
+   "Sentinel routing from PDF": "Platform service/pod alerts; route to @platform-backend. Deployment/infra support may involve DevOps; PDF names Atul Prajapati and Vinod Ramanathan as CC contacts."
+  },
+  {
+   "Team code": "S072C7YTW5N",
+   "Team name": "Unify Data Backend",
+   "Handle": "@data-dev-backend",
+   "Issues raised to this team": "Pipelines not deploying, data lag and count mismatch, MDM golden records, ontology",
+   "Example issues": "Oracle→UEM pipeline failing; Flink tag needed; pipelines not deploying (Najm); staging values not reaching golden record",
+   "Sentinel routing from PDF": "Pipeline/ETL route in the PDF: @data-devs (confirm handle). Confirm the correct Slack handle before replacing this row’s @data-dev-backend."
+  },
+  {
+   "Team code": "S0C5UE20D7H",
+   "Team name": "Workflow Runs",
+   "Handle": "@workflow-runs-backend",
+   "Issues raised to this team": "Runs or steps not visible, runs stuck in WAITING, schedulers not firing, slow execution",
+   "Example issues": "Scheduler triggered but no runs; parent stays in progress after children finish; runs take 20 min to 1 hr",
+   "Sentinel routing from PDF": "Runs, logs, status or stuck execution; route to @workflow-runs-backend (confirm handle). Schedule did not fire; route to @scheduler-backend (confirm handle). Event trigger did not fire; route to Event streams and event triggers team (handle unverified)."
+  },
+  {
+   "Team code": "S0C6DEUBM44",
+   "Team name": "Changeset Devs",
+   "Handle": "@change-set-backend",
+   "Issues raised to this team": "Changeset export/import failures, stuck in Draft/Exporting, dependencies not loading, migration validation errors",
+   "Example issues": "Outbound changeset fails at dependency check (500); changeset migration fails on longTermMemorySettings; app not moving to prod",
+   "Sentinel routing from PDF": "Changeset/config sync/object missing after deploy; route to @change-set-backend (confirm handle). Version or branch issue; route to Branching and versioning team (handle unverified)."
+  },
+  {
+   "Team code": "S09ENDXH6SU",
+   "Team name": "Security",
+   "Handle": "@security",
+   "Issues raised to this team": "VAPT findings, pen testing, vulnerabilities, security questionnaires",
+   "Example issues": "VAPT: SQL injection in JFL app; CloudSEK unauthenticated URLs; OpenSSL vulnerability; exposed LLM keys",
+   "Sentinel routing from PDF": "Security/VAPT finding; route to @security-backend (confirm handle). PDF lists the team code, but does not verify the handle."
+  },
+  {
+   "Team code": "S08QV0AAL5C",
+   "Team name": "AI Agent Frontend",
+   "Handle": "@ai-agent-frontend",
+   "Issues raised to this team": "Copilot/chat UI, citations, agent capability flags in UI, thinking loader, agent UI 503",
+   "Example issues": "Citations not visible in ES Copilot; agent flags ON in object but OFF in UI; tables need horizontal scroll",
+   "Sentinel routing from PDF": "Agent UI, capability screen or citations display; route to @ai-agent-frontend. Stored agent-object issue; route to @ai-agent-backend."
+  },
+  {
+   "Team code": "S07SJK91NFQ",
+   "Team name": "IPaaS Frontend",
+   "Handle": "@ipaas-frontend",
+   "Issues raised to this team": "Automation builder UI (loops, condition node, pill mapping, scheduler interval), changeset dependencies, object manager",
+   "Example issues": "Endless loop / “no loop node found”; scheduler can't be set to 15 min; Groovy→MySQL pill mapping bug",
+   "Sentinel routing from PDF": "Automation-builder UI (node/field does not render or cannot be set); route to @ipaas-frontend. Node backend behavior; route to @workflow-core-backend (confirm handle)."
+  },
+  {
+   "Team code": "S0C74KGKGQG",
+   "Team name": "application-backend",
+   "Handle": "@application-backend",
+   "Issues raised to this team": "App publish/clone errors, roles and packages, app auth tokens, CSP/iframe, Matrix vs builder",
+   "Example issues": "App clone fails (duplicate key); app users can't use agent skills; iframe blocked by CSP; unauthenticated /auth URLs",
+   "Sentinel routing from PDF": "Standard application backend; route to @applications-backend (PDF-verified handle). Low-code app/CV Hub UI; route to @lowcode-frontend."
+  },
+  {
+   "Team code": "S0C6DEMMD1A",
+   "Team name": "API Manager",
+   "Handle": "@api-manager-backend",
+   "Issues raised to this team": "API calls failing or timing out, Custom HTTP node, API pods, auth token rotation",
+   "Example issues": "GET API returns 405 to SailPoint; API pods unresponsive (Virtusa); Code via JS OutOfMemoryError",
+   "Sentinel routing from PDF": "Platform API groups/endpoints, automation auth tokens or platform API failures; route to @api-manager-backend (confirm handle)."
+  },
+  {
+   "Team code": "S0B160EGKBN",
+   "Team name": "AI-FDE Backend",
+   "Handle": "@ai-fde-backend-devs",
+   "Issues raised to this team": "Text-to-app and text-to-config tools failing, solution builder errors, AI Solutions sandbox",
+   "Example issues": "Create Page tool fails; AI Solutions sandbox “ModuleNotFoundError ua_tools”; text-to-code app publish fails",
+   "Sentinel routing from PDF": "AI Solutions, Solution Builder, AI FDE and Text-to-Config; route to @ai-fde-backend-devs (handle unverified). Treat @ai-fde-backend-devs as unverified until selected in Slack."
+  },
+  {
+   "Team code": "S06C8US24RX",
+   "Team name": "Frontend Team",
+   "Handle": "@frontend-devs",
+   "Issues raised to this team": "Batches of UI bugs to assign, rendering/layout distortion, prod UI issues",
+   "Example issues": "UAT sanity: 9 UI issues to assign; HDFC Niva Bupa homepage distorted in prod; Orbit renders distorted; P0 vulnerability debugging call",
+   "Sentinel routing from PDF": "Use @frontend-devs only as a general/pure-rendering route. Prefer specialist UI teams first: @ai-agent-frontend, @ipaas-frontend or @lowcode-frontend."
+  },
+  {
+   "Team code": "S0C60PSKUV8",
+   "Team name": "Analytics Backend",
+   "Handle": "@analytics-backend",
+   "Issues raised to this team": "SQL node timeouts, StarRocks memory/CPU, reporting resync, Export SQL stuck",
+   "Example issues": "Export SQL Query Result stuck in WAIT; StarRocks “memory exceed limit”; high CPU alert",
+   "Sentinel routing from PDF": "Analytics SQL node, Export SQL Query Result, StarRocks memory/CPU and reporting sync; route to @analytics-backend. LLM-generated bad SQL; route to owning agent/solution, not analytics."
+  },
+  {
+   "Team code": "S0B160C23EY",
+   "Team name": "AI-FDE Frontend",
+   "Handle": "@ai-fde-frontend-devs",
+   "Issues raised to this team": "AI Solutions feature flag, text-to-low-code, page scores, text-to-code app login/publish",
+   "Example issues": "Can't enable AI Solutions flag after deploy; text-to-low-code stopped working; app breaks with chat id in URL",
+   "Sentinel routing from PDF": "AI Solutions UI, text-to-low-code or page-score issue; route to @ai-fde-frontend-devs (handle unverified). Handle is inferred/unverified."
+  },
+  {
+   "Team code": "S0C60PM6MFU",
+   "Team name": "Auth Backend",
+   "Handle": "@auth-backend",
+   "Issues raised to this team": "SAML/Azure SSO setup, IDP lockout and session, login failures",
+   "Example issues": "Azure SSO save fails (duplicate key); SAML URLs use wrong domain; intermittent auto-logout",
+   "Sentinel routing from PDF": "Login, SSO, IDP or session issue; route to @auth-backend (confirm handle). Handle is unverified in the PDF."
+  },
+  {
+   "Team code": "S0C6UMTT6UQ",
+   "Team name": "etl-devs",
+   "Handle": "@etl-devs",
+   "Issues raised to this team": "Pipelines stuck deploying, Flink tags, Oracle/Dynamics→UEM data not flowing, count mismatch",
+   "Example issues": "Pipeline stuck 40 min after prod deploy (Tekion P0); IPG UEM→MongoDB count mismatch",
+   "Sentinel routing from PDF": "Pipeline/ETL route; route to @data-devs (confirm handle). Confirm handle; PDF calls the module Data pipeline and does not verify its handle."
+  },
+  {
+   "Team code": "S0C5Z0F3B7Y",
+   "Team name": "File Storage Backend",
+   "Handle": "@file-storage-backend",
+   "Issues raised to this team": "Public file URLs, file paths, uploads, PDF/base64, SMTP attachments",
+   "Example issues": "“Invalid FilePath”; public file URL not generated; Excel upload error; pre-signed S3 link exposed",
+   "Sentinel routing from PDF": "File upload/storage; route to @file-storage-backend (confirm handle). Platform MCP; route to MCP servers and tools team (handle unverified). On-prem agent; route to On-prem agents team (handle unverified)."
+  },
+  {
+   "Team code": "S0C6DK7BRKN",
+   "Team name": "lowcode-core-backend",
+   "Handle": "@lowcode-core-backend",
+   "Issues raised to this team": "App sign-off reviews, Test Studio after deploy, public app “asset not found”, analytics SQL in DGE",
+   "Example issues": "JFL Maintenance 2.0 sign-off; MD5 not allowed in analytics SQL; Mongo/StarRocks out of sync",
+   "Sentinel routing from PDF": "The PDF QA map lists a second Applications team; this sheet identifies it as @lowcode-core-backend. For low-code app/CV Hub UI, route to @lowcode-frontend; confirm which team owns the specific issue."
+  },
+  {
+   "Team code": "S0C64K9LJNQ",
+   "Team name": "Object Manager Backend",
+   "Handle": "@object-manager-backend",
+   "Issues raised to this team": "Object schema updates, bulk update by primary key, custom user attributes, filter dropdowns",
+   "Example issues": "Standard object schema update returns 500; bulk update via PK doesn't update",
+   "Sentinel routing from PDF": "Storage/entity create-update, entity schema or record ownership; route to @object-manager-backend (confirm handle). Analytics/reporting object may go to @analytics-backend."
+  },
+  {
+   "Team code": "S0C5FJH9NS1",
+   "Team name": "indexing-devs",
+   "Handle": "@indexing-devs",
+   "Issues raised to this team": "Website/file indexers, NetSuite indexing status, chunk metadata, OpenSearch",
+   "Example issues": "Page Indexer failing (no Playwright slot); OpenSearch 4096-dim “all shards failed”",
+   "Sentinel routing from PDF": "Knowledge indexing/sync, website/file/PDF indexing, embeddings, vector search and GraphRAG; route to @indexing-devs. Connector action failure; route to @connector-devs. OpenSearch cluster issue; route to listed OpenSearch owners."
+  },
+  {
+   "Team code": "S0AUQNYREKG",
+   "Team name": "Voice Backend Devs",
+   "Handle": "@voice-backend-devs",
+   "Issues raised to this team": "Voice agent tool calls, LiveKit whitelisting, OpenAI Realtime routing, enabling voice mode",
+   "Example issues": "Voice agent not calling tools (BigBasket); enable voice mode on Ajman tenant",
+   "Sentinel routing from PDF": ""
+  },
+  {
+   "Team code": "S0BJN249T44",
+   "Team name": "text-to-sql",
+   "Handle": "@text-to-sql",
+   "Issues raised to this team": "Text-to-SQL agent behaviour, Copilot sessions, ExecuteSQL",
+   "Example issues": "P2P agent hides SQL errors as “No rows found”; extra LLM call; Boat Copilot down before demo",
+   "Sentinel routing from PDF": "Text-to-SQL shared tool issue; route to @text-to-sql. If an agent generates incorrect SQL, route to that agent/solution owner; use analytics only for engine errors. Primary Text-to-SQL team; @txt2sql-devs is secondary."
+  },
+  {
+   "Team code": "S0C6DFZ2U12",
+   "Team name": "Scheduler Devs",
+   "Handle": "@scheduler-backend",
+   "Issues raised to this team": "Schedulers not firing, Gmail and changed-record triggers",
+   "Example issues": "3:30 AM scheduler didn't fire; changed-record trigger fails on save",
+   "Sentinel routing from PDF": "Scheduler did not fire, including indexer schedules; route to @scheduler-backend (confirm handle in Slack)."
+  },
+  {
+   "Team code": "S0C69L03K5Y",
+   "Team name": "Test Studio",
+   "Handle": "@test-studio-backend",
+   "Issues raised to this team": "Test Studio failures, missing test cases, BE sign-off of automations",
+   "Example issues": "Test Studio stuck on loading; save fails at Green Gate; 54 test cases not visible",
+   "Sentinel routing from PDF": "Testing automations or agents; route to @test-studio-backend (confirm handle). Handle is unverified in the PDF."
+  },
+  {
+   "Team code": "S0BPGMF1R4Z",
+   "Team name": "Mobile Devs",
+   "Handle": "@mobile-devs",
+   "Issues raised to this team": "APK/AAB builds, mobile login architecture",
+   "Example issues": "Error building test APK; Collections Portal mobile app",
+   "Sentinel routing from PDF": ""
+  },
+  {
+   "Team code": "S0C14HFNQRG",
+   "Team name": "knowledge-owners-backend",
+   "Handle": "@knowledge-owners-backend",
+   "Issues raised to this team": "Application/object knowledge indexing, web scrape",
+   "Example issues": "UAT deployment blocker: knowledge indexing “no readable content”",
+   "Sentinel routing from PDF": "Do not use as a Sentinel primary route based on this PDF alone; confirm ownership with the team."
+  },
+  {
+   "Team code": "S0C6DG63XB6",
+   "Team name": "Workflow Core Devs",
+   "Handle": "@workflow-core-backend",
+   "Issues raised to this team": "Utility nodes, agent executor, scheduled automations",
+   "Example issues": "Convert HTML to PDF node failing in prod; scheduled migrations stopped",
+   "Sentinel routing from PDF": "Automation utility/node backend issue; route to @workflow-core-backend (confirm handle in Slack)."
+  },
+  {
+   "Team code": "S0C58GGQ6DV",
+   "Team name": "Governance Devs",
+   "Handle": "@governance-dev",
+   "Issues raised to this team": "RBAC issues, role-based page access, AI/security/governance questions",
+   "Example issues": "RBAC release blockers; role-based page access denied",
+   "Sentinel routing from PDF": ""
+  },
+  {
+   "Team code": "S0C3898DTJA",
+   "Team name": "Headless Devs",
+   "Handle": "@headless-plugin-devs",
+   "Issues raised to this team": "Nebula/Headless setup and failures",
+   "Example issues": "Nebula can't create automation; create_code_app timed out; set up nebula_mcp_tool",
+   "Sentinel routing from PDF": ""
+  },
+  {
+   "Team code": "S09UAFDTK2Q",
+   "Team name": "AI-Eval devs",
+   "Handle": "@eval-backend",
+   "Issues raised to this team": "Eval runs and datasets",
+   "Example issues": "Eval experiment stuck; conversation dataset messages not rendering",
+   "Sentinel routing from PDF": "AI evaluation datasets, runs or judge scoring; route to @eval-backend (confirm handle in Slack)."
+  },
+  {
+   "Team code": "S0C608TBC58",
+   "Team name": "ecg-devs",
+   "Handle": "@ecg-devs",
+   "Issues raised to this team": "Context graph for agents and ingestion",
+   "Example issues": "Enable ECG for text-to-SQL agent; staging records ingestion Groovy error",
+   "Sentinel routing from PDF": "ECG module issue; route to @ecg-devs (confirm handle). Handle is unverified in the PDF."
+  },
+  {
+   "Team code": "S0C64306REG",
+   "Team name": "mdm-devs",
+   "Handle": "@mdm-devs",
+   "Issues raised to this team": "Data quality rules, ontology automations",
+   "Example issues": "Can't create data quality rule; review ontology description automations",
+   "Sentinel routing from PDF": "The PDF maps this team to Ontology, while this sheet labels it @mdm-devs. Confirm the team mapping before routing."
+  },
+  {
+   "Team code": "S0C64FMFLF7",
+   "Team name": "Security Backend",
+   "Handle": "@security-backend",
+   "Issues raised to this team": "Infosec findings, VAPT reviews",
+   "Example issues": "NEFT infosec findings; VAPT review of BGV admin portal",
+   "Sentinel routing from PDF": "Security/VAPT issue; route to @security-backend (confirm handle in Slack)."
+  },
+  {
+   "Team code": "S0C5QGW8CUC",
+   "Team name": "Observability Devs",
+   "Handle": "@observability-devs",
+   "Issues raised to this team": "Agent traces and observability sessions, Observability automations (Get Case Traces Info, Analytics Final)",
+   "Example issues": "Traces missing for an agent; Observability | Get Case Traces Info V2 fails with invalid SQL",
+   "Sentinel routing from PDF": "Agent traces/sessions not showing or Observability automations failing; route to @observability-devs. If the failing step is the Analytics SQL engine itself, add @analytics-backend."
+  },
+  {
+   "Team code": "S0C5FJV9NNR",
+   "Team name": "Memory Devs",
+   "Handle": "@memory-devs",
+   "Issues raised to this team": "Agent memory: memory import, memory points, long-term memory",
+   "Example issues": "Memory import completes but app shows “Memory Import Failed” (CLP prod)",
+   "Sentinel routing from PDF": "Agent memory import/update or memory automation issue; route to @memory-devs."
+  },
+  {
+   "Team code": "S0C6F83KUC8",
+   "Team name": "Meeting Devs",
+   "Handle": "@meeting-devs",
+   "Issues raised to this team": "Meetings feature (meeting agent, meeting ingestion)",
+   "Example issues": "Meetings item in 8 Dec release list; architecture review on meetings",
+   "Sentinel routing from PDF": "Meetings feature issue; route to @meeting-devs."
+  },
+  {
+   "Team code": "S0C5ELM5S8K",
+   "Team name": "Routine Devs",
+   "Handle": "@routine-devs",
+   "Issues raised to this team": "Routines and Briefs, routine agent runs, tool output passed to LLM",
+   "Example issues": "Routine owner in 8 Dec release list; tool output truncated before LLM (P2P Finance)",
+   "Sentinel routing from PDF": "Routine/Brief run or routine agent issue; route to @routine-devs. Agent-generated SQL errors inside a routine also start here."
+  },
+  {
+   "Team code": "S0C6F92JKMW",
+   "Team name": "Agent Exec Devs",
+   "Handle": "@agent-exec-dev",
+   "Issues raised to this team": "Agent execution loop: tool calls, next LLM call, tool output handling",
+   "Example issues": "No LLM call after a tool call, session fails; tool output truncated",
+   "Sentinel routing from PDF": "Agent loop stalls after a tool call, tool output handling or execution errors; route to @agent-exec-dev."
+  },
+  {
+   "Team code": "S0C5LPX9RBL",
+   "Team name": "EB Devs",
+   "Handle": "@eb-devs",
+   "Issues raised to this team": "Area not confirmed from tagged posts",
+   "Example issues": "—",
+   "Sentinel routing from PDF": "Handle-to-ID matched by order in Jay Rathod’s 10 Dec #sentinel list only; confirm area before routing."
+  },
+  {
+   "Team code": "S0C5NT6RK89",
+   "Team name": "Agent Optimiser Devs",
+   "Handle": "@agent-optimiser-devs",
+   "Issues raised to this team": "Agent optimiser runs and optimisation documents",
+   "Example issues": "Run optimiser and share steps so PM team can run it (Sony)",
+   "Sentinel routing from PDF": "Agent optimiser issue; route to @agent-optimiser-devs."
+  },
+  {
+   "Team code": "S0C6FAP0XUG",
+   "Team name": "Txt2SQL Devs",
+   "Handle": "@txt2sql-devs",
+   "Issues raised to this team": "Text-to-SQL (secondary group)",
+   "Example issues": "—",
+   "Sentinel routing from PDF": "Secondary only: route Text-to-SQL issues to @text-to-sql first. Handle-to-ID matched by list order only."
+  },
+  {
+   "Team code": "S0C5NU36FAM",
+   "Team name": "RAG Devs",
+   "Handle": "@rag-devs",
+   "Issues raised to this team": "Retrieval (RAG) for agents",
+   "Example issues": "Shaw issue handed over by Devashish Siwatch",
+   "Sentinel routing from PDF": "Retrieval/RAG answer-quality issue after indexing is confirmed fine; route to @rag-devs. Indexing failures stay with @indexing-devs."
+  },
+  {
+   "Team code": "S0C64FDSML5",
+   "Team name": "Event Stream Devs",
+   "Handle": "@event-stream-backend",
+   "Issues raised to this team": "Event streams and event triggers (official module list, 2 Oct)",
+   "Example issues": "Subscriber automation not auto-triggering (Virtusa)",
+   "Sentinel routing from PDF": "Event or record trigger did not start an automation; route to @event-stream-backend."
+  },
+  {
+   "Team code": "S0C6VAN7M24",
+   "Team name": "MCP Devs",
+   "Handle": "@mcp-backend",
+   "Issues raised to this team": "Platform MCP servers and tools (official module list, 2 Oct)",
+   "Example issues": "Headless (Nebula) privacy check fails on Team account",
+   "Sentinel routing from PDF": "Platform MCP server/tool issue; route to @mcp-backend. Connector-side MCP connections go to @connector-devs."
+  },
+  {
+   "Team code": "S0C7469R1FA",
+   "Team name": "Versioning Devs",
+   "Handle": "@versioning-backend",
+   "Issues raised to this team": "Branching and versioning of platform assets (official module list, 2 Oct)",
+   "Example issues": "Can’t add new nodes in automations (Credila)",
+   "Sentinel routing from PDF": "Version/branch issue; route to @versioning-backend. Handle likely, not tied to this ID by a direct tag."
+  },
+  {
+   "Team code": "S0C69QKALCS",
+   "Team name": "On-prem Agent Devs",
+   "Handle": "@on-prem-agent-backend",
+   "Issues raised to this team": "On-prem agents (official module list, 2 Oct)",
+   "Example issues": "—",
+   "Sentinel routing from PDF": "On-prem agent connectivity/execution; route to @on-prem-agent-backend. Handle likely, not tied to this ID by a direct tag."
+  }
+ ],
+ "Other groups": [
+  {
+   "Group code": "S0B23CF34HK",
+   "What it is": "DevOps group (Tekion deployments)",
+   "What it gets tagged for": "cc on tag deploys, sanity and prod ops threads",
+   "Tagged in": "Tekion",
+   "Approx. tags (Jun–Dec 2026)": "40",
+   "Sentinel routing note": "Do not route a product/technical issue here. This is a delivery/release group, not a dev triage team."
+  },
+  {
+   "Group code": "S08MKQHAQKC",
+   "What it is": "Mphasis delivery / QA team",
+   "What it gets tagged for": "cc on Mphasis pipeline, build, sanity, patching and go-live posts",
+   "Tagged in": "Mphasis",
+   "Approx. tags (Jun–Dec 2026)": "120",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09EUH2BDU4",
+   "What it is": "Sony delivery pods",
+   "What it gets tagged for": "Release notices, sanity, pod restarts, daily task updates",
+   "Tagged in": "Sony",
+   "Approx. tags (Jun–Dec 2026)": "35",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09220ADD2Q + S09R6AUCNM8",
+   "What it is": "Virtusa core / infra (always tagged together)",
+   "What it gets tagged for": "Deployment, certificate, DR and maintenance notices",
+   "Tagged in": "Virtusa",
+   "Approx. tags (Jun–Dec 2026)": "27",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S083RHMDC15",
+   "What it is": "JFL (Jubilant) delivery / product team",
+   "What it gets tagged for": "Sanity requests, deployment and maintenance notices",
+   "Tagged in": "Jubilant",
+   "Approx. tags (Jun–Dec 2026)": "21",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09NY2LJXF0",
+   "What it is": "Incident bridge / on-call",
+   "What it gets tagged for": "“Start a bridge” for prod incidents, critical-day monitoring",
+   "Tagged in": "Niva Bupa, BigBasket, Jubilant, Liva, Virtusa, Alternicq, AOL",
+   "Approx. tags (Jun–Dec 2026)": "12",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0BSB0XBWMU",
+   "What it is": "Mphasis low-code (cc)",
+   "What it gets tagged for": "Low-code track builds and AI enablement",
+   "Tagged in": "Mphasis",
+   "Approx. tags (Jun–Dec 2026)": "5",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0ALP7YSX7S",
+   "What it is": "Ingrevia on-prem infra",
+   "What it gets tagged for": "UAT/prod builds, workflow alerts",
+   "Tagged in": "Ingrevia",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09BX1840VB",
+   "What it is": "Fino infra",
+   "What it gets tagged for": "Full-build deploys, prod down on Fino's side",
+   "Tagged in": "Fino",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0B0LTSRB9V",
+   "What it is": "AI SDLC setup",
+   "What it gets tagged for": "Usage limits, agent changeset deploys",
+   "Tagged in": "Mphasis, Swiggy",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S08EGKB51E0",
+   "What it is": "Apps multi-user editing",
+   "What it gets tagged for": "Confirm multi-user editing fixes merged",
+   "Tagged in": "Tekion",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0ACF2Q3WUU",
+   "What it is": "DDA environment / support",
+   "What it gets tagged for": "Deploy tags to QA, Grafana memory dashboard, support summary",
+   "Tagged in": "DDA",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0ARZ8AM9BK",
+   "What it is": "BigBasket infra / builds",
+   "What it gets tagged for": "Deploy UAT tags to prod, UAT slowness",
+   "Tagged in": "BigBasket",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09KF5TD1B9",
+   "What it is": "Liva support / on-call",
+   "What it gets tagged for": "Novigo prod deployments needing standby",
+   "Tagged in": "Liva",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0C93MC5W3C",
+   "What it is": "AOL tenant / Genie provisioning",
+   "What it gets tagged for": "New tenant URL not secure, Genie ticket blocked",
+   "Tagged in": "AOL",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09JCPVCW7M",
+   "What it is": "DDA support",
+   "What it gets tagged for": "Support request summary, StarRocks CPU from regex queries",
+   "Tagged in": "DDA",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S09HZQ5JZME",
+   "What it is": "Lowes infra / OpenSearch ops",
+   "What it gets tagged for": "Cluster upgrade notice, knowledge RCA",
+   "Tagged in": "Lowes",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0BPJ6G8RA9",
+   "What it is": "Unclear (OpenSearch / infra)",
+   "What it gets tagged for": "OpenSearch failing, client VPC call, reporting setup",
+   "Tagged in": "Swiggy, DDA",
+   "Approx. tags (Jun–Dec 2026)": "3",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0BR507J8DD",
+   "What it is": "IT team",
+   "What it gets tagged for": "VPN/DNS can't reach Najm PAM servers",
+   "Tagged in": "Najm",
+   "Approx. tags (Jun–Dec 2026)": "1",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0C33QQ5WBF",
+   "What it is": "Unclear (deploy approvals)",
+   "What it gets tagged for": "Approval and downtime for circuit-breaker deployment",
+   "Tagged in": "Credila",
+   "Approx. tags (Jun–Dec 2026)": "1",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0C7469R1FA",
+   "What it is": "Unclear (automation builder)",
+   "What it gets tagged for": "Can't add new nodes in automations",
+   "Tagged in": "Credila",
+   "Approx. tags (Jun–Dec 2026)": "1",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0ABVGF3B6C",
+   "What it is": "Unclear (release / security patch)",
+   "What it gets tagged for": "Confirm custom builds merged before security patch",
+   "Tagged in": "Shaw",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "S0ADHG2DT9Q / S0AD23ANHLP",
+   "What it is": "Unclear (Enterprise Chat / EB UI)",
+   "What it gets tagged for": "Version viewer blank; EB custom page broken",
+   "Tagged in": "Topcon, Alternicq",
+   "Approx. tags (Jun–Dec 2026)": "2",
+   "Sentinel routing note": ""
+  },
+  {
+   "Group code": "Single-use codes",
+   "What it is": "Unclear",
+   "What it gets tagged for": "S092JR0FGAV, S0C0DH4QBHN, S0AT8RA0N4T, S0APW1F81DF, S08SQEXE015, S0C5QGW8CUC, S09R9BX65A5, S0C4RTLJ30T, S0BNKC9136G: one tag each",
+   "Tagged in": "Various",
+   "Approx. tags (Jun–Dec 2026)": "9",
+   "Sentinel routing note": ""
+  }
+ ]
+}
