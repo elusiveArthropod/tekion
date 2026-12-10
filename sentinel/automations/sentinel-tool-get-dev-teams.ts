@@ -28,7 +28,7 @@ export default automation(
         "import groovy.json.JsonOutput",
         "def R = (binding.hasVariable('rows') && rows instanceof List) ? rows : []",
         "def L = R.collect { it.properties ?: [:] }.findAll { it.active != false }.collect { p ->",
-        "  [team: p.teamName, mention: ((p.slackGroupIds ?: []) as List).collect { '<!subteam^' + it + '>' }.join(' '), areas: ((p.issueAreas ?: '') as String).take(400), examples: ((p.exampleIssues ?: '') as String).take(400)] }",
+        "  [team: p.teamName, handle: (p.handle ?: ''), mention: ((p.slackGroupIds ?: []) as List).collect { '<!subteam^' + it + '>' }.join(' '), areas: ((p.issueAreas ?: '') as String).take(400), examples: ((p.exampleIssues ?: '') as String).take(400)] }",
         "return [count: L.size(), teams: JsonOutput.toJson(L)]",
       ].join("\n"),
       compile_static: false, captureStdOutput: false,
