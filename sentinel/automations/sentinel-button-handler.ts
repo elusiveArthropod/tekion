@@ -58,7 +58,7 @@ export default automation(
           name: "Post delivery draft",
           when: endsWith(t.actions[0].action_id, "_post"),
           then: () => {
-            // Testing mode: records the approval and says it was not sent (delivery-draft never posts to #tekion-delivery yet)
+            // Rehearsal mode: delivery-draft posts the approved draft top-level in the Sentinel channel, plain names, never #tekion-delivery
             op("callables", "callables_call_automation", { automationId: DELIVERY, version: "-1", synchronous: true,
               parameters: { mode: "post", issueId: m.result.issueId, actorSlackId: m.result.actor, channel: m.result.channel, threadTs: m.result.threadTs } });
           },

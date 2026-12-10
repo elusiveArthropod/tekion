@@ -7,7 +7,8 @@ const BUTTONS = "6b07c40fe61cdd44b6fbaf40"; // button-handler: action_id <id>_po
 //  mode "draft"  (Sentry tool draft_delivery): composes the raise in the team's channel format from the
 //                Issue's saved diagnosis + latest failed run + the group and cc a person named, posts a
 //                preview in the Issue thread (no one is pinged) with Post / Cancel buttons.
-//  mode "post"   (Post button): TESTING MODE: records the approval and says it was NOT sent.
+//  mode "post"   (Post button): REHEARSAL MODE: records the approval and posts the draft as a new
+//                top-level message in the Sentinel channel with mentions made plain (no pings).
 //                Nothing in this automation can post to #tekion-delivery (C0A1EPNSLJ1) yet; the live
 //                path is added only on the user's go.
 //  mode "cancel" (Cancel button): drops the draft.
@@ -57,9 +58,37 @@ export default automation(
           text: `<@${t.actorSlackId}> this draft was already approved or cancelled, so the click changed nothing. Tag @Sentinel for a fresh draft.` }, { connectionId: SLACK, onError: "CONTINUE" });
         return { drafted: false, message: "Draft already handled." };
       }
+      // REHEARSAL (user go, 10 Dec): the approved draft is posted as a new top-level message in the
+      // Sentinel channel (never #tekion-delivery), with every mention made plain so no one is pinged.
+      const approved = op("storage_by_unifyapps", "storage_by_unifyapps_fetch_records", {
+        object_type: "sentinel_issue",
+        numberOfRecordsToFetch: "MULTIPLE",
+        triggerInputCondition: eq("id", t.issueId),
+        page: { paginateBy: "OFFSET", limit: 1, offset: 0 },
+      });
+      const reh = op("code_by_unifyapps", "code_by_unifyapps_groovy", {
+        input: { type: "object", properties: { issue: { type: "array", title: "Issue", items: { type: "object" } } } },
+        output: { type: "object", additionalProperties: false, properties: { text: { type: "string", title: "Text" } }, required: ["text"] },
+        parameters: { issue: approved.objects },
+        code: [
+          "def I = (binding.hasVariable('issue') && issue instanceof List && issue && issue[0] instanceof Map) ? issue[0] : [:]",
+          "def d = ((I.properties ?: [:]).deliveryDraft ?: '').toString()",
+          "d = d.replaceAll(/<!subteam\\^[A-Z0-9]+\\|([^>]+)>/, '*$1 (group)*').replaceAll(/<!subteam\\^([A-Z0-9]+)>/, '*group $1*').replaceAll(/\\*@([A-Za-z0-9._-]+) \\(group\\)\\*/, '*$1 (group)*')",
+          "d = d.replaceAll(/<@[A-Z0-9]+\\|([^>]+)>/, '*$1*').replaceAll(/<@([A-Z0-9]+)>/, '*$1*').replaceAll(/<!(here|channel|everyone)>/, '$1')",
+          "return [text: (':test_tube: *Rehearsal of the #tekion-delivery post.* Exactly what would be posted, but tags are shown as plain names so no one is pinged, and nothing was sent to #tekion-delivery.\\n\\n' + d).take(3900)]",
+        ].join("\n"),
+        compile_static: false, captureStdOutput: false,
+      });
+      const rp = op("slack", "slack_post_message_in_channel", { channel: t.channel, messageType: "text", text: reh.result.text, unfurl_links: false, unfurl_media: false },
+        { connectionId: SLACK, onError: "CONTINUE" });
+      op("storage_by_unifyapps", "storage_by_unifyapps_update_record_fields_by_id", {
+        object_type: "sentinel_issue",
+        recordId: t.issueId,
+        updateFields: [{ fieldName: "properties.deliveryPostedTs", actionType: "SET", setValue: rp.ts }],
+      }, { onError: "CONTINUE" });
       op("slack", "slack_post_message_in_channel", { channel: t.channel, messageType: "text", thread_ts: t.threadTs,
-        text: `<@${t.actorSlackId}> approved the draft. *Testing mode: it was NOT posted to #tekion-delivery.* Once Sentinel is live, this click posts it there and links the post here.` }, { connectionId: SLACK, onError: "CONTINUE" });
-      return { drafted: true, message: "Approved (testing mode: not sent)." };
+        text: `<@${t.actorSlackId}> approved the draft. *Rehearsal:* it was posted in this channel as a new message (no one pinged), NOT in #tekion-delivery.` }, { connectionId: SLACK, onError: "CONTINUE" });
+      return { drafted: true, message: "Approved: rehearsal posted in the Sentinel channel, not in #tekion-delivery." };
     }
     if (eq(t.mode, "cancel")) {
       const drop = op("storage_by_unifyapps", "storage_by_unifyapps_update_records", {
@@ -214,7 +243,7 @@ export default automation(
         "def note_ = arg('note')",
         "def L = []",
         "L << ('`' + env + ' | ' + short_.replace('`', '') + '`')",
-        "L << ('<!subteam^' + gid + '> Could you please investigate this failure? The *' + name + '* automation fails' + (node ? (' at node `' + node + '`') : '') + ' with the error below. ' + freq).trim()",
+        "L << ('<!subteam^' + gid + '|' + handle + '> Could you please investigate this failure? The *' + name + '* automation fails' + (node ? (' at node `' + node + '`') : '') + ' with the error below. ' + freq).trim()",
         "L << ask_",
         "if (note_) L << MASK(note_).take(400)",
         "L << ''",
@@ -225,10 +254,10 @@ export default automation(
         "if (ccIds) L << ('cc ' + ccIds.collect { u -> NAMES[u] ? ('<@' + u + '|' + NAMES[u] + '>') : ('<@' + u + '>') }.join(' '))",
         "def draft = L.join('\\n')",
         // preview: same text with every mention made plain so nobody is pinged from the thread
-        "def plain = draft.replace('<!subteam^' + gid + '>', '*' + handle + '*')",
-        "ccIds.each { u -> plain = plain.replace('<@' + u + '|' + (NAMES[u] ?: '') + '>', '*@' + (NAMES[u] ?: u) + '*').replace('<@' + u + '>', '*@' + (NAMES[u] ?: u) + '*') }",
+        "def plain = draft.replace('<!subteam^' + gid + '|' + handle + '>', '*' + handle.replaceFirst(/^@/, '') + ' (group)*')",
+        "ccIds.each { u -> plain = plain.replace('<@' + u + '|' + (NAMES[u] ?: '') + '>', '*' + (NAMES[u] ?: u) + '*').replace('<@' + u + '>', '*' + (NAMES[u] ?: u) + '*') }",
         "def warn = ''",
-        "if (picked) warn += '\\n:busts_in_silhouette: Group *' + handle + '* ' + picked + '. Wrong team? Tag @Sentinel with \"edit: group @the-right-group\".'",
+        "if (picked) warn += '\\n:busts_in_silhouette: Group *' + handle.replaceFirst(/^@/, '') + '* ' + picked + '. Wrong team? Tag @Sentinel with \"edit: group @the-right-group\".'",
         "def ccNote = ccIds ? '' : '\\n\\n:bell: *Reminder:* you have not added anyone to cc. Want to cc someone? Tag @Sentinel with \"edit: cc @name @name\". Otherwise click *Post* and it goes without cc.'",
         "def lab = (k.evidenceLabel ?: '').toString()",
         "def preview = ('*Draft for #tekion-delivery*' + (lab ? (' (diagnosis: ' + lab + ')') : '') + '. Mentions are shown as plain names here so no one is pinged; the real post tags them.' + warn + '\\n\\n' + plain + ccNote + '\\n\\n_Click *Post* to send it or *Cancel* to drop it. To change it, tag @Sentinel with \"edit:\" and what to change._').take(2950)",
