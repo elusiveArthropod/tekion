@@ -119,7 +119,12 @@ export default automation(
         "def link = { r -> def p = P(r); def name = esc(p.automationName ?: names[(p.automationId ?: '').toString()] ?: ('automation ' + (p.automationId ?: '?'))).take(80)",
         "  def ch = (p.slackChannelId ?: channel).toString(), ts = (p.slackRootTs ?: '').toString()",
         "  def url = p.slackPermalink ? p.slackPermalink.toString() : (ts ? ('https://unifyapps.slack.com/archives/' + ch + '/p' + ts.replace('.', '')) : '')",
-        "  url ? ('<' + url + '|' + name + '>') : name }",
+        "  def lbl = url ? ('<' + url + '|' + name + '>') : name",
+        // what failed: error code + a short error message, so two Issues of one automation can be told apart
+        "  def code = (p.exceptionClass ?: '').toString().replace('_', ' ')",
+        "  def em = (p.sampleErrorMessage ?: '').toString().replaceAll(/\\s+/, ' ').trim()",
+        "  if (em.size() > 70) em = em.take(67) + '...'",
+        "  lbl + (code ? (' · ' + esc(code)) : '') + (em ? (' _' + esc(em).replace('_', ' ') + '_') : '') }",
         "def plural = { n, w -> n + ' ' + w + (n == 1 ? '' : 's') }",
         "def MAX = 8",
         "def more = { list -> list.size() > MAX ? ['• _+' + (list.size() - MAX) + ' more_'] : [] }",
