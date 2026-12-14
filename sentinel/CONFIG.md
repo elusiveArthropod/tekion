@@ -66,6 +66,7 @@ Every Sentinel automation id goes into the Notifier's `triggerInputCondition` so
 | sentinel · stuck-runs | |
 | sentinel · safety-checks | |
 | sentinel · follow-up | |
+| sentinel · daily-digest | `6b1f9b42a29d2327b50445ca` (deployed v2, daily 09:40 IST, one top-level digest in the config channel; never C0A1EPNSLJ1) |
 | sentinel · registry-sync | `6b0732b877940a61944d6d70` (deployed v2, callable; seeds the registry in 10 pages of 500; 4805 rows) |
 | sentinel · test-failure (test helper, must NOT be excluded) | `6b071bd0e61cdd44b6f30077` (deployed v0) |
 
