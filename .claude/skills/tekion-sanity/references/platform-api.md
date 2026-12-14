@@ -126,6 +126,9 @@ Record exact selectors, bodies and the date verified. Replace TBD; do not append
 - Node Failure Alert / (copy) alerting automations: "LOKI_SERVER with id LOKI_SERVER:PRIMARY:2 not found" and "CONNECTION with id 69f20262f645325bf39bb253 not found" (Slack Get user info by email) — they fail whenever they have failed runs to report.
 - Solution Builder build: Create Page errorCode 5011 "Parent e_component:<page>_<sessionId> not found while resolving permissioned ancestor of e_data_source" (9/17 pages), preview screenshot "Page … not found in interface", generated dashboard SQL "Parameter index out of range (4 > number of parameters, which is 3)".
 
+- (added 14 Dec 2026, Main) Solution Builder Workflow Agent save-automation tool: payload rejected by fastjson 2.0.64 — Agent Executor / Retrigger Agent Executor "offset 1, character [, line 1, column 1" and Validate And Clean LLM response "invalid escape character EOI, offset 80". The automation is left as a START/STOP stub (`solution-builder-stub`, version 0) with linked-asset state FAILED (Submit and Decide purchase request).
+- (added 14 Dec 2026, Main) `Eval | Experiment | Update Run Status` (68aea7524657817c782cc3b2): "exceed big query scan_rows limit: current is 51459608 but limit is 50000000: BE:10002" whenever an experiment is running.
+
 ## Run of 2026-11-26 22:07 IST (PRE-PROD finance) — verified details, grouped by check
 
 ### FDE-UI (PASS, 22:14 IST)
@@ -173,3 +176,42 @@ Record exact selectors, bodies and the date verified. Replace TBD; do not append
 - Agent names: GET /api/entity/ai_agent/<id> → properties.name; SB team agents e_69e8f53f7b11356004965425 "workflow-planner", e_69b267ec5725553d7a82c3ed "App page builder".
 - Run pages (ALERTS): editors are Monaco now (`.cm-content` 0); read `window.monaco.editor.getModels().map(m=>m.getValue())`; step cards `div.react-flow__node[role=button]`, trigger `.react-flow__node-START` (panel tabs Output | Details, "View Run" = PARENT execution; under a Callable step = SUB-run). Runs list first page 18 rows; "Run History <count>" may have a thousands separator. Slack search returns alert text but not ts; link the older run URL instead.
 - Node Failure Alert (plain, 69f1f7c6c15f606ee49344a4) fails at step 15 Slack Get user info by email (CONNECTION 5002); the (copy) now targets its own previous failed run, so it self-sustains every 5 min.
+
+## Run of 2026-12-14 21:57 IST (PRE-PROD Main) — verified details, grouped by check
+
+Ran in parallel with a PRE-PROD finance run; every delete was tied to this run's solution id or stamp first.
+
+### EVAL (PASS, 22:01 IST, Main 14 Dec)
+- Answer Relevancy metric absent on Main; used `PS360 | Response Quality` e_6b001fbe357994515aed8118 (SCALE).
+- List metrics: `POST /api/entity/e_ai_evaluation_metric {"page":{"limit":200,"offset":0}}` (49 on Main); type at `properties.metricConfig.evaluationType`.
+- Runs page keeps "Start Your First Run" text right after the click; verify the run by API, not page text. 2-case run ≈70 s; experiment_runs avgLatency/cost report 0.0.
+### ALERTS (Main 14 Dec)
+- Run pages: error editor content read with `window.monaco.editor.getModels()` worked; step cards are not `button`s (button filter returned []), names are in visibleText as "N. <name>".
+- `Eval | Experiment | Update Run Status` (68aea7524657817c782cc3b2) runs every 30 min; stops at step 4 when no experiment is running; when one is, step 6 Fetch Running Experiment Status (Analytics SQL) fails "exceed big query scan_rows limit: current is 51459608 but limit is 50000000: BE:10002" (Main, 14 Dec). Any EVAL run on Main triggers it.
+- Pipeline-stuck alerts ("Tekion Main Pre-prod | The following pipelines are stuck", bot Alerts) list pipelines FAILED for days; pre-existing by construction.
+### SB (Main 14 Dec) Solutions page path
+- New solution: `a:has-text('New solution')` → /p/0/solutions/ai-create, no dialog; prompt `textarea[placeholder^='Describe it in plain words']`, fill + Enter (Send aria-label "Send message").
+- After submit (~3 s) → /p/0/solutions/<e_solution>?chatId=<sessionId>; e_solution created at once, status `planning`, name = prompt. Session id == chatId; session URL /p/0/ai-agents/e_6ab41262199edb6c386940ae/observability/sessions/<chatId>.
+- Chat input on solution page: `textarea[placeholder^='Describe a change']`.
+- `button:has-text('Approve')` FALSE POSITIVE (matches title button when prompt contains "Approved"); use `page.locator('button').filter({hasText:/^\s*Approve\s*$/})`.
+- First turn "Processing your query..." ran >7 min with no clarification/plan on 14 Dec.
+- Right tabs: Plan, Preview, Code, Data sources, Objects, Trace, More; kebab: Rename, Share, Delete solution.
+### FDE-QA / FDE-CRUD (both PASS, Main 14 Dec)
+- Copilot panel: the previous reply's "Response has been generated" marker disappears when the next reply ends (count stays 1). Detect completion as: marker present in text AFTER the last echo of the question.
+- Field lookup `POST /api/lookup?ByQuery=ENTITY_FIELD` → `response.objects[]` with `field` (e.g. properties.amount) and `fieldType`.
+- Object list aggregation → `{objects:[{columns:{name,id,mTm,cTm}}], hasMore, totalHits}`, offset paging works. Records rows: id `e_<24hex>`, values under `properties`.
+- Each "Yes, proceed." confirmation is its own trace. FDE added an unrequested index on `status` (said so; removed with the object).
+- Deleted object: records API → 500 5002 "ENTITY_TYPE with id obj_<x> not found".
+### WFB (Main 14 Dec; FAIL, test-setup induced)
+- Copilot-built setup from "Trigger via API" wording gives `callables_from_automation` + "Respond to automation" end step. Switching the trigger to API in the editor then blocks the next agent save (needs `callables_return_response_to_api` end step and trigger `inputs.response:[{status:200,name:"success"}]`). Next run: create the automation in the UI with API trigger first, or ask the copilot for "API trigger with a 200 response".
+- Switch trigger in editor: click trigger node → `App & Events` tab → `button:has-text('Trigger via API')` → Save.
+- A clarification reply hides the chat input (`div[role=textbox]` not visible); answer by clicking the option text (`getByText(<option>)`).
+- "Response has been generated" marker missing on 2nd reply of a chat: detect completion by stable text as well as marker.
+- SB failed-automation root cause visible in ALERTS: Agent Executor / Retrigger Agent Executor "offset 1, character [ ... fastjson-version 2.0.64 [{"items": [{"workflowId": ..., "code": "import { automation ..." (save-automation tool payload split into fragments) and Validate And Clean LLM response "invalid escape character EOI, offset 80 ... fastjson-version 2.0.64" (Main, 14 Dec 16:56Z). Classify as SB sanity-triggered.
+- SP | Summary (6a27e91ff21b3f585c4c0afb) fails "No Value found in filter with field: ticket_id" — pre-existing noise on Main.
+- SB end-of-build: Default Tools | Execute Code In Sandbox + Execute Tool Wrapper fail "Invalid arguments for tool get_workflow_definition: expected array, received undefined at ids" / "Missing required field server" (Invoke_solution_builder_tool) — SB sanity-triggered.
+### SB phase 3 (Main 14 Dec; FAIL 4/8)
+- Linked assets: entity `solution_linked_assets`; `POST /api/entity/solution_linked_assets {"filter":{"field":"id","op":"CONTAINS","values":["<e_solution>"]}}` → asset_class, asset_id, state (COMPLETED/FAILED). Reliable way to tie automations/interface/objects to a solution; rows (`<e_solution>__<class>__<id>`) survive cleanup.
+- Interface id now `app-<5 chars>`; objects `obj_xxxxx`; automations tagged `solution-builder-stub` (+ `AI Generated` once built); failed build leaves a START/STOP stub at version 0.
+- Preview: solution URL `&tab=preview`; app iframe `iframe[src*="agent-api/preview"]` → `/agent-api/preview/b/<interfaceId>/main/<route>` on the platform origin. Controls carry data-test-id (vendors-new-button, vendor-status-select, request-vendor-select, request-submit-button, metric-status-submitted, budget-chart-card, nav-dashboard); selects are role=option lists. Fresh app needs "Set up admin profile" (email prefilled; fill name, department).
+- Delete storage object (UI): `tr[data-test-id=<objId>]` → last `button` in row → `li:has-text("Delete")` → dialog "Delete Object?" → button "Delete".
