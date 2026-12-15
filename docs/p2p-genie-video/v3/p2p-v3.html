@@ -1,0 +1,863 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--bg:#F6F7FB;--ink:#0F172A;--tx:#334155;--mu:#64748B;--ln:#E2E8F0;--card:#fff;--ac:#4F46E5;--acs:#EEF2FF;--ok:#16A34A;
+--f:'Inter',system-ui,'Noto Color Emoji',sans-serif;--fd:'Inter Display','Inter',sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:var(--f);color:var(--tx);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+ background:radial-gradient(1200px 700px at 85% -10%,#E9ECFF 0,rgba(233,236,255,0) 60%),var(--bg)}
+.scene{position:absolute;inset:0;opacity:0}
+.top{position:absolute;left:64px;right:64px;top:44px;display:flex;align-items:center;gap:12px;font-size:20px;color:var(--mu);font-weight:500}
+.tlogo{width:32px;height:32px;border-radius:8px} .tname{color:var(--ink);font-weight:600}
+.tsep{width:1px;height:20px;background:var(--ln)} .tright{margin-left:auto;font-size:18px}
+.ic{width:28px;height:28px;color:var(--ac);flex:none}
+.h1{font-family:var(--fd);font-weight:700;color:var(--ink);letter-spacing:-0.025em}
+.eyebrow{font-size:20px;font-weight:600;color:var(--ac);letter-spacing:.08em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;background:var(--acs);color:var(--ac);font-weight:600;font-size:22px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06)}
+/* captions */
+.cap{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;max-width:1500px;width:max-content;
+ background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px 30px 18px 22px;font-size:30px;font-weight:500;color:var(--ink);opacity:0;
+ box-shadow:0 10px 30px rgba(15,23,42,.10)}
+.cap .bar{width:4px;align-self:stretch;border-radius:4px;background:var(--ac)} .cap b{color:var(--ac);font-weight:600}
+/* s1 */
+#s1 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-bottom:90px}
+#s1 .logo{width:120px;height:120px;border-radius:28px;box-shadow:0 18px 40px rgba(79,70,229,.25)}
+#s1 .h1{font-size:136px;line-height:1} #s1 .sub{font-size:38px;color:var(--mu);font-weight:500}
+/* s2 */
+#s2 .wrap{position:absolute;left:120px;right:120px;top:170px;display:grid;grid-template-columns:560px 1fr;gap:56px}
+.stat{padding:40px 44px} .stat .n{font-family:var(--fd);font-size:132px;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:30px;font-weight:600;color:var(--ink);margin-top:14px} .stat .s{font-size:22px;color:var(--mu);margin-top:6px}
+.stack{display:flex;flex-direction:column;gap:24px}
+.qrow{display:flex;align-items:center;gap:20px;padding:22px 28px;font-size:28px;font-weight:500;color:var(--ink)}
+.qrow .ib{width:56px;height:56px;border-radius:14px;background:var(--acs);display:flex;align-items:center;justify-content:center}
+.qrow .q{margin-left:auto;font-size:22px;color:var(--mu);font-weight:400;font-style:italic}
+.sys{display:flex;align-items:center;gap:16px;margin-top:8px;font-size:22px;color:var(--mu);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:10px;background:#fff;border:1px solid var(--ln);color:var(--ink);font-weight:600;font-size:22px}
+.chip .ic{width:22px;height:22px}
+/* slack */
+.win{position:absolute;left:150px;right:150px;top:96px;height:846px;display:flex;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #D9DCE3;box-shadow:0 30px 60px rgba(15,23,42,.18)}
+.sb{width:300px;background:#3F0E40;color:#CFC3CF;padding:18px 0;font-size:18px;flex:none}
+.ws{color:#fff;font-weight:700;font-size:22px;padding:0 20px 18px;border-bottom:1px solid rgba(255,255,255,.12)} .chev{font-size:16px;opacity:.7}
+.sbh{padding:18px 20px 8px;font-size:16px;font-weight:600;opacity:.8}
+.sbrow{display:flex;align-items:center;gap:10px;padding:6px 20px;margin:0 8px;border-radius:6px}
+.sbrow.on{background:#1164A3;color:#fff;font-weight:600}
+.sic{width:17px;height:17px;opacity:.85} .sbav{width:20px;height:20px;border-radius:5px}
+.sbi{display:inline-flex;align-items:center;justify-content:center;background:#7C6A7D;color:#fff;font-size:12px;font-weight:700}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.chh{height:64px;border-bottom:1px solid #E5E5E5;display:flex;align-items:center;gap:10px;padding:0 24px;font-size:22px;font-weight:700;color:#1D1C1D;flex:none}
+.chh .sbav{width:26px;height:26px} .chh .ic{width:20px;height:20px;color:#1D1C1D}
+.feed{flex:1;padding:20px 26px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+.msg{display:flex;gap:14px;font-size:18px;line-height:1.45;color:#1D1C1D}
+.av{width:44px;height:44px;border-radius:8px;flex:none} .init{background:#5B3A5E;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}
+.mh{display:flex;align-items:center;gap:8px} .mh b{font-weight:800} .mt{color:#616061;font-size:15px}
+.app{font-size:11px;font-weight:700;color:#616061;background:#E8E8E8;border-radius:3px;padding:1px 4px}
+.mtx b{font-weight:700} .bill{margin-top:8px} .kv{margin:6px 0}
+.compose{margin:0 26px 22px;border:1px solid #BBBABB;border-radius:10px;padding:14px 16px;font-size:19px;color:#1D1C1D;min-height:56px;display:flex;align-items:center;gap:8px;flex:none}
+.compose .ph{color:#8B8A8B} .caret{width:2px;height:24px;background:#1D1C1D}
+.compose .send{margin-left:auto;width:36px;height:32px;border-radius:6px;background:#007A5A;display:flex;align-items:center;justify-content:center}
+.compose .send svg{width:18px;height:18px;color:#fff}
+.typing{font-size:15px;color:#616061;padding-left:58px}
+.fb{margin-left:58px;border-left:4px solid #2EB67D;padding:4px 0 4px 14px;font-size:18px;color:#1D1C1D}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btn{padding:8px 18px;border-radius:6px;font-weight:700;font-size:16px;border:1px solid #BBBABB;background:#fff;color:#1D1C1D}
+.btn.yes{background:#007A5A;color:#fff;border-color:#007A5A} .btn.no{background:#E01E5A;color:#fff;border-color:#E01E5A}
+.btn.pressed{filter:brightness(.82);transform:scale(.96)}
+.hl{border-radius:4px;transition:none} .hl.on{background:#FFF3C4;box-shadow:0 0 0 3px #FFF3C4}
+.mention{background:#E8F5FA;color:#1264A3;border-radius:3px;padding:0 2px;font-weight:600} .mention.y{background:#FFF3C4;color:#7A5B00}
+.thread{position:absolute;top:0;right:0;bottom:0;width:560px;background:#fff;border-left:1px solid #E5E5E5;display:flex;flex-direction:column}
+.thread .feed{justify-content:flex-start}
+.cursor{position:absolute;width:30px;height:30px;z-index:20;opacity:0;pointer-events:none}
+.ring{position:absolute;width:60px;height:60px;border-radius:50%;border:3px solid var(--ac);opacity:0;z-index:19}
+.tagc{position:absolute;right:170px;top:70px;font-size:18px;font-weight:600;color:var(--mu);display:flex;align-items:center;gap:8px}
+/* s4 */
+#s4 .head{position:absolute;left:120px;top:150px} #s4 .head .h1{font-size:64px;margin-top:10px}
+#s4 .flow{position:absolute;left:120px;right:120px;top:310px;display:grid;grid-template-columns:460px 1fr;gap:36px;align-items:start} #s4 .lcol{display:flex;flex-direction:column;gap:24px}
+.qcard{padding:30px} .qcard .lbl,.sqlc .lbl{font-size:18px;font-weight:600;color:var(--mu);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.qcard .qq{font-size:26px;color:var(--ink);font-weight:500;margin-top:16px;line-height:1.4}
+.srcs{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.sqlc{padding:30px 34px} .code{margin-top:16px;font-family:var(--mono);font-size:21px;line-height:1.6;color:#1E293B}
+.sl{min-height:34px;white-space:pre} .sl.rb{color:var(--ac);background:var(--acs);margin:0 -14px;padding:0 14px;border-radius:8px;display:flex;align-items:center}
+.rbtag{margin-left:auto;font-family:var(--f);font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px} .tic{width:20px;height:20px}
+.rules{padding:26px 30px} .role{padding:12px 0;font-size:21px;color:var(--ink);font-weight:500;display:flex;gap:14px;align-items:center;border-top:1px solid var(--ln)} .role:first-of-type{border-top:0}
+.role .ic{width:24px;height:24px}
+/* s7 */
+#s7 .head{position:absolute;left:120px;top:170px} #s7 .head .h1{font-size:64px;margin-top:10px}
+#s7 .grid{position:absolute;left:120px;right:120px;top:360px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.ic-box{width:60px;height:60px;border-radius:14px;background:var(--acs);display:flex;align-items:center;justify-content:center}
+.kpi{padding:34px 32px;min-height:330px} .kpi .n{white-space:nowrap;font-family:var(--fd);font-size:68px;font-weight:700;color:var(--ink);letter-spacing:-.03em;margin-top:26px;line-height:1}
+.kpi .l{font-size:26px;font-weight:600;color:var(--ink);margin-top:14px} .kpi .s{font-size:20px;color:var(--mu);margin-top:8px;line-height:1.4}
+/* s8 */
+#s8 .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding-bottom:60px}
+#s8 .h1{font-size:120px} #s8 .logo{width:96px;height:96px;border-radius:24px}
+#s8 .by{font-size:26px;color:var(--mu);font-weight:500}
+</style></head><body><div id="stage">
+
+<section class="scene" id="s1" data-s0="0" data-s1="5.0">
+ <div class="c">
+  <img class="logo" src="genie.png" data-t0="0.2" data-a="pop">
+  <div class="h1" data-t0="0.5" data-a="up">P2P Genie</div>
+  <div class="sub" data-t0="0.9" data-a="up">Your AP Helpdesk, answering in Slack</div>
+  <div class="pill" data-t0="1.4" data-a="up"><span class="dot"></span>Live in PROD &middot; Tekion Finance</div>
+ </div>
+</section>
+
+<section class="scene" id="s2" data-s0="5.0" data-s1="24.2">
+ <div class="top"><img src="genie.png" class="tlogo"><span class="tname">P2P Genie</span><span class="tsep"></span><span class="tsub">Tekion Finance</span><span class="tright">Built on UnifyApps</span></div>
+ <div class="wrap">
+  <div class="stack">
+   <div class="card stat" data-t0="5.4" data-a="up"><div class="n" data-count="23" data-c0="5.6" data-c1="7.0">0</div><div class="l">new AP Helpdesk tickets a day</div><div class="s">Average over the last 3 months</div></div>
+   <div class="card stat" data-t0="9.2" data-a="up"><div class="n" data-count="500" data-c0="9.4" data-c1="10.9" data-pre="~">~0</div><div class="l">tickets a month</div><div class="s">~1,500 over the last 3 months</div></div>
+  </div>
+  <div class="stack">
+   <div class="eyebrow" data-t0="12.6" data-a="up">Routine questions</div>
+   <div class="card qrow" data-t0="13.4" data-a="up"><span class="ib">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg>
+</span>Invoice status<span class="q">&ldquo;Is my invoice paid?&rdquo;</span></div>
+   <div class="card qrow" data-t0="14.1" data-a="up"><span class="ib">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+  <path d="M12 22V12" />
+  <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />
+  <path d="m7.5 4.27 9 5.15" />
+</svg>
+</span>PO status<span class="q">&ldquo;How much is unbilled on my PO?&rdquo;</span></div>
+   <div class="card qrow" data-t0="14.8" data-a="up"><span class="ib">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="20" height="14" x="2" y="5" rx="2" />
+  <line x1="2" x2="22" y1="10" y2="10" />
+</svg>
+</span>Payments<span class="q">&ldquo;When was the vendor last paid?&rdquo;</span></div>
+   <div class="card qrow" data-t0="15.5" data-a="up"><span class="ib">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+</span>Approvals<span class="q">&ldquo;Whose approval is it waiting on?&rdquo;</span></div>
+   <div class="sys" data-t0="18.6" data-a="up">Each one is a manual lookup in
+     <span class="chip" data-t0="19.6" data-a="pop">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" />
+</svg>
+NetSuite</span>
+     <span class="chip" data-t0="20.2" data-a="pop">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+</svg>
+Zip</span>
+     <span class="chip" data-t0="20.8" data-a="pop">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 7v14" />
+  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+</svg>
+Confluence</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s3" data-s0="24.0" data-s1="38.4">
+ <div class="win" data-t0="24.0" data-a="win">
+  <div class="sb">
+  <div class="ws">Tekion <span class="chev">&#8964;</span></div>
+  <div class="sbh">Channels</div>
+  <div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>general</span></div><div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>finance-ops</span></div><div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+<span>p2p-ap-team-feedback</span></div>
+  <div class="sbh">Direct messages</div>
+  <div class="sbrow on"><img src="genie.png" class="sbav"><span>P2P Genie</span></div>
+  <div class="sbrow"><span class="sbav sbi">A</span><span>Ambarish C</span></div>
+  <div class="sbrow"><span class="sbav sbi">P</span><span>Pushpender Dixit</span></div>
+</div>
+  <div class="main">
+   <div class="chh"><img src="genie.png" class="sbav">P2P Genie<span class="app">APP</span></div>
+   <div class="feed">
+    <div class="msg " data-t0="27.9" data-a="up"><div class="av init">JR</div><div class="mb"><div class="mh"><b>Jay Rathod</b><span class="mt">10:32 AM</span></div><div class="mtx">Can you share the latest invoices processed for Twilio may be last three</div></div></div>
+    <div class="typing" data-t0="28.1" data-t1="29.5" data-a="fade">P2P Genie is typing&hellip;</div>
+    <div class="msg " data-t0="29.5" data-a="up"><img class="av genie" src="genie.png"><div class="mb"><div class="mh"><b>P2P Genie</b><span class="app">APP</span><span class="mt">10:32 AM</span></div><div class="mtx">Here are the last 3 invoices processed for <b>US0245: Twilio Inc.</b>:
+<div class="bill" data-t0="29.9" data-a="up"><div><b>1. XDOSMV-2026-10</b> &mdash; <span class="hl" data-h0="33.800000000000004" data-h1="38.2">USD 360,941.75</span> | <span class="hl" data-h0="34.7" data-h1="38.2">&#128993; Open</span></div>
+<div>&bull; <b>Invoice Date:</b> 2026-10-31 | <b>Posting Date:</b> 2026-11-11</div>
+<div>&bull; <span class="hl" data-h0="35.6" data-h1="38.2"><b>Due Date:</b> 2026-12-15 &mdash; Due in 9 days</span></div>
+<div>&bull; <span class="hl" data-h0="36.7" data-h1="38.2"><b>Payment Hold:</b> No</span></div></div>
+<div class="bill" data-t0="30.6" data-a="up"><div><b>2. XDOSMV-2026-09</b> &mdash; USD 340,904.09 | &#9989; Paid In Full</div>
+<div>&bull; <b>Invoice Date:</b> 2026-09-30 | <b>Posting Date:</b> 2026-10-07</div>
+<div>&bull; <b>Due Date:</b> 2026-11-14 &mdash; Paid</div><div>&bull; <b>Payment Hold:</b> No</div></div>
+<div class="bill" data-t0="31.3" data-a="up"><div><b>3. XDOSMV-2022-10</b> &mdash; USD 1,751.17 | &#9989; Paid In Full</div>
+<div>&bull; <b>Invoice Date:</b> &mdash; | <b>Posting Date:</b> 2022-10-31</div>
+<div>&bull; <b>Due Date:</b> 2022-11-30 &mdash; Paid</div><div>&bull; <b>Payment Hold:</b> No</div></div>
+<div class="bill" data-t0="32.0" data-a="up">The most recent open bill (<b>XDOSMV-2026-10</b> for USD 360,941.75) is due in 9 days on Dec 15, 2026 &mdash; no payment hold on it. Want me to check its approval status or look up payment details for the paid invoices?</div></div></div></div>
+    <div class="fb" data-t0="33.2" data-a="up"><div class="fbq">&#128075; Was this answer helpful? Are you satisfied with agent output?</div>
+<div class="btns"><span class="btn yes">Yes</span><span class="btn no">No</span></div></div>
+   </div>
+   <div class="compose"><span class="typed" data-type="Can you share the latest invoices processed for Twilio may be last three" data-t0="24.9" data-t1="27.5" data-clear="27.9"></span><span class="caret"></span><span class="ph" data-t1="24.9" data-a="none">Message P2P Genie</span><span class="send">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+</svg>
+</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s4" data-s0="38.2" data-s1="51.7">
+ <div class="top"><img src="genie.png" class="tlogo"><span class="tname">P2P Genie</span><span class="tsep"></span><span class="tsub">Tekion Finance</span><span class="tright">Built on UnifyApps</span></div>
+ <div class="head"><div class="eyebrow" data-t0="38.4" data-a="up">Under the hood</div><div class="h1" data-t0="38.6" data-a="up">Text2SQL with role-based access</div></div>
+ <div class="flow">
+  <div class="lcol">
+   <div class="card qcard" data-t0="38.9" data-a="up"><div class="lbl">
+<svg class="tic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+</svg>
+Question</div>
+    <div class="qq">&ldquo;Latest invoices processed for Twilio, maybe last three&rdquo;</div>
+    <div class="srcs"><span class="chip">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+  <path d="M3 12A9 3 0 0 0 21 12" />
+</svg>
+NetSuite</span><span class="chip">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+</svg>
+Zip</span></div></div>
+   <div class="card rules" data-t0="46.6" data-a="up"><div class="lbl" style="font-size:18px;font-weight:600;color:var(--mu);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:8px">
+<svg class="tic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+Access rules</div>
+    <div class="role" data-t0="47.0" data-a="up">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+Admins: full view</div>
+    <div class="role" data-t0="47.5" data-a="up">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+</svg>
+Managers: their reporting line</div>
+    <div class="role" data-t0="48.0" data-a="up">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+Everyone else: their own records</div></div>
+  </div>
+  <div class="card sqlc" data-t0="39.2" data-a="up"><div class="lbl">
+<svg class="tic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+</svg>
+Query written for this question</div>
+   <div class="code"><div class="sl" data-type="SELECT vb.tranid AS bill_number," data-t0="39.60" data-t1="39.92"></div>
+<div class="sl" data-type="       BUILTIN.DF(vb.entity) AS vendor_name," data-t0="39.94" data-t1="40.26"></div>
+<div class="sl" data-type="       ABS(vb.total) AS amount," data-t0="40.28" data-t1="40.60"></div>
+<div class="sl" data-type="       BUILTIN.DF(vb.status) AS bill_status," data-t0="40.62" data-t1="40.94"></div>
+<div class="sl" data-type="       vb.duedate, vb.paymenthold" data-t0="40.96" data-t1="41.28"></div>
+<div class="sl" data-type="FROM   vendorbill vb" data-t0="41.30" data-t1="41.62"></div>
+<div class="sl" data-type="WHERE  UPPER(BUILTIN.DF(vb.entity)) LIKE &#x27;%TWILIO%&#x27;" data-t0="41.64" data-t1="41.96"></div>
+<div class="sl rb" data-t0="45.2" data-a="rb">  AND  /* access scope of the signed-in user */<span class="rbtag">
+<svg class="tic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+Added by access control</span></div>
+<div class="sl" data-type="ORDER  BY vb.trandate DESC" data-t0="41.98" data-t1="42.30"></div>
+<div class="sl" data-type="FETCH  FIRST 3 ROWS ONLY" data-t0="42.32" data-t1="42.64"></div></div></div>
+ </div>
+</section>
+
+<section class="scene" id="s5" data-s0="51.5" data-s1="60.9">
+ <div class="win">
+  <div class="sb">
+  <div class="ws">Tekion <span class="chev">&#8964;</span></div>
+  <div class="sbh">Channels</div>
+  <div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>general</span></div><div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>finance-ops</span></div><div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+<span>p2p-ap-team-feedback</span></div>
+  <div class="sbh">Direct messages</div>
+  <div class="sbrow on"><img src="genie.png" class="sbav"><span>P2P Genie</span></div>
+  <div class="sbrow"><span class="sbav sbi">A</span><span>Ambarish C</span></div>
+  <div class="sbrow"><span class="sbav sbi">P</span><span>Pushpender Dixit</span></div>
+</div>
+  <div class="main">
+   <div class="chh"><img src="genie.png" class="sbav">P2P Genie<span class="app">APP</span></div>
+   <div class="feed">
+    <div class="msg "><div class="av init">JR</div><div class="mb"><div class="mh"><b>Jay Rathod</b><span class="mt">11:04 AM</span></div><div class="mtx">what was last payment to moana roundhouse operation copany</div></div></div>
+    <div class="msg "><img class="av genie" src="genie.png"><div class="mb"><div class="mh"><b>P2P Genie</b><span class="app">APP</span><span class="mt">11:04 AM</span></div><div class="mtx">The last payment to <b>Moana Roundhouse Operating Company LLC</b> was made on <b>February 3, 2026</b> via ACH.
+<div class="kv"><b>Payment:</b> #1800553 via ACH<br><b>Date:</b> 2026-02-03<br><b>Amount:</b> USD 58,476.26</div>
+The prior payment before that was USD 11,550.00 on 2025-10-23 (payment #1516078 via ACH).</div></div></div>
+    <div class="fb"><div class="fbq">&#128075; Was this answer helpful? Are you satisfied with agent output?</div>
+     <div class="btns"><span class="btn yes">Yes</span><span class="btn no" id="noBtn" data-p0="54.6" data-p1="55.0">No</span></div></div>
+    <div class="fb" data-t0="55.6" data-a="up"><div class="btns"><span class="btn">Continue with P2P Agent</span><span class="btn no" id="raiseBtn" data-p0="57.9" data-p1="58.3">Raise To Finance Team</span></div></div>
+   </div>
+   <div class="compose"><span class="ph">Message P2P Genie</span><span class="send">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+</svg>
+</span></div>
+  </div>
+ </div>
+ <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#0F172A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+ <div class="ring" id="ring"></div>
+</section>
+
+<section class="scene" id="s6" data-s0="60.7" data-s1="69.5">
+ <div class="win">
+  <div class="sb">
+  <div class="ws">Tekion <span class="chev">&#8964;</span></div>
+  <div class="sbh">Channels</div>
+  <div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>general</span></div><div class="sbrow">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</svg>
+<span>finance-ops</span></div><div class="sbrow on">
+<svg class="sic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+<span>p2p-ap-team-feedback</span></div>
+  <div class="sbh">Direct messages</div>
+  <div class="sbrow"><img src="genie.png" class="sbav"><span>P2P Genie</span></div>
+  <div class="sbrow"><span class="sbav sbi">A</span><span>Ambarish C</span></div>
+  <div class="sbrow"><span class="sbav sbi">P</span><span>Pushpender Dixit</span></div>
+</div>
+  <div class="main">
+   <div class="chh">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+</svg>
+p2p-ap-team-feedback</div>
+   <div class="feed" style="padding-right:590px">
+    <div class="msg " data-t0="61.1" data-a="up"><img class="av genie" src="genie.png"><div class="mb"><div class="mh"><b>P2P Genie</b><span class="app">APP</span><span class="mt">11:05 AM</span></div><div class="mtx"><b>&#8265;&#65039; Escalated from P2P Genie</b><br><b>Raised by:</b> <span class="mention y">@Jay Rathod</span> (Jay Rathod, <span style="color:#1264A3">jrathod@tekion.com</span>)<br><b>Question:</b> what was last payment to moana roundhouse operation copany
+<div style="margin-top:10px"><span class="mention hlm" data-h0="63.4" data-h1="66.0">@Ambarish C</span> <span class="mention hlm" data-h0="63.4" data-h1="66.0">@Pushpender Dixit</span> please review. The full conversation is in the thread below. The user asked in a direct message with P2P Genie, so please reply to them directly.</div>
+<div style="margin-top:10px;color:#1264A3;font-weight:700;font-size:16px">2 replies</div></div></div></div>
+   </div>
+   <div class="compose" style="margin-right:586px"><span class="ph">Message #p2p-ap-team-feedback</span><span class="send">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+  <path d="m21.854 2.147-10.94 10.939" />
+</svg>
+</span></div>
+   <div class="thread" data-t0="64.3" data-a="slide">
+    <div class="chh">Thread <span style="font-weight:400;color:#616061;font-size:17px">#p2p-ap-team-feedback</span></div>
+    <div class="feed"><div class="msg "><img class="av genie" src="genie.png"><div class="mb"><div class="mh"><b>P2P Genie</b><span class="app">APP</span><span class="mt">11:05 AM</span></div><div class="mtx"><b>Conversation with P2P Genie</b><div style="margin-top:10px"><b>User:</b> what was last payment to moana roundhouse operation copany</div><div style="margin-top:10px"><b>P2P Genie:</b><br>The last payment to <b>Moana Roundhouse Operating Company LLC</b> was made on <b>February 3, 2026</b> via ACH.
+<div class="kv"><b>Payment:</b> #1800553 via ACH<br><b>Date:</b> 2026-02-03<br><b>Amount:</b> USD 58,476.26</div>
+The prior payment before that was USD 11,550.00 on 2025-10-23 (payment #1516078 via ACH).</div></div></div></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="scene" id="s7" data-s0="69.3" data-s1="78.1">
+ <div class="top"><img src="genie.png" class="tlogo"><span class="tname">P2P Genie</span><span class="tsep"></span><span class="tsub">Tekion Finance</span><span class="tright">Built on UnifyApps</span></div>
+ <div class="head"><div class="eyebrow" data-t0="69.5" data-a="up">The impact</div><div class="h1" data-t0="69.7" data-a="up">Self-service for P2P questions</div></div>
+ <div class="grid">
+  <div class="card kpi" data-t0="70.2" data-a="up"><div class="ic-box">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+</svg>
+</div><div class="n">180+</div><div class="l">Approvers &amp; PO owners</div><div class="s">can now self-serve in Slack</div></div>
+  <div class="card kpi" data-t0="70.7" data-a="up"><div class="ic-box">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+</svg>
+</div><div class="n">~500</div><div class="l">Tickets a month</div><div class="s">to the AP Helpdesk today; Genie takes the routine ones</div></div>
+  <div class="card kpi" data-t0="71.2" data-a="up"><div class="ic-box">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <line x1="10" x2="14" y1="2" y2="2" />
+  <line x1="12" x2="15" y1="14" y2="11" />
+  <circle cx="12" cy="14" r="8" />
+</svg>
+</div><div class="n">Seconds</div><div class="l">To an answer</div><div class="s">instead of a ticket and a wait</div></div>
+  <div class="card kpi" data-t0="71.7" data-a="up"><div class="ic-box">
+<svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+  
+  
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="10" />
+  <polyline points="12 6 12 12 16 14" />
+</svg>
+</div><div class="n">Time back</div><div class="l">For the AP team</div><div class="s">fewer manual lookups as adoption grows</div></div>
+ </div>
+</section>
+
+<section class="scene" id="s8" data-s0="77.9" data-s1="84.0">
+ <div class="c">
+  <img class="logo" src="genie.png" data-t0="78.1" data-a="pop">
+  <div class="h1" data-t0="78.3" data-a="up">Ask P2P Genie first.</div>
+  <div class="pill" data-t0="78.8" data-a="up"><span class="dot"></span>Live in PROD &middot; Tekion Finance</div>
+  <div class="by" data-t0="79.3" data-a="up">Built on UnifyApps</div>
+ </div>
+</section>
+
+<div class="cap" data-t0="0.65" data-t1="4.52" data-a="cap"><span class="bar"></span><span>Meet <b>P2P Genie</b>, now live for Tekion Finance.</span></div>
+<div class="cap" data-t0="5.25" data-t1="12.30" data-a="cap"><span class="bar"></span><span>The AP Helpdesk receives ~23 new tickets a day. That’s roughly 500 a month.</span></div>
+<div class="cap" data-t0="12.45" data-t1="23.83" data-a="cap"><span class="bar"></span><span>Many are routine: invoice status, PO status, payments and approvals. Each one is a manual lookup.</span></div>
+<div class="cap" data-t0="24.15" data-t1="28.43" data-a="cap"><span class="bar"></span><span>Now, employees simply ask <b>P2P Genie</b>, right in Slack.</span></div>
+<div class="cap" data-t0="28.45" data-t1="38.08" data-a="cap"><span class="bar"></span><span>Within seconds: each bill’s amount, status, due date and payment hold.</span></div>
+<div class="cap" data-t0="38.65" data-t1="42.97" data-a="cap"><span class="bar"></span><span>Genie writes a fresh query for every question.</span></div>
+<div class="cap" data-t0="42.95" data-t1="51.45" data-a="cap"><span class="bar"></span><span>Role-based access is applied before it runs: everyone sees only what they’re permitted to see.</span></div>
+<div class="cap" data-t0="51.85" data-t1="60.82" data-a="cap"><span class="bar"></span><span>Not helpful? Continue with Genie, or raise it to Finance in one click.</span></div>
+<div class="cap" data-t0="61.05" data-t1="69.25" data-a="cap"><span class="bar"></span><span>The escalation tags the AP team and attaches the full conversation.</span></div>
+<div class="cap" data-t0="69.65" data-t1="77.72" data-a="cap"><span class="bar"></span><span>180+ approvers and PO owners can self-serve. AP gets its time back.</span></div>
+<div class="cap" data-t0="78.25" data-t1="80.84" data-a="cap"><span class="bar"></span><span>Ask <b>P2P Genie</b> first.</span></div>
+</div>
+<script>
+const E=x=>1-Math.pow(1-x,3), C=(x)=>Math.max(0,Math.min(1,x));
+const CUR=[[51.5,1500,900],[53.6,1500,900],[54.5,{el:'noBtn'}],[56.6,{el:'noBtn'}],[57.8,{el:'raiseBtn'}],[60.9,{el:'raiseBtn'}]];
+function pos(id){const r=document.getElementById(id).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+window.seek=function(t){
+ document.querySelectorAll('.scene').forEach(s=>{const a=+s.dataset.s0,b=+s.dataset.s1;let o=C((t-a)/0.5)*C((b-t)/0.5);if(a===0)o=C((b-t)/0.5);s.style.opacity=o;s.style.display=o>0?'block':'none';});
+ document.querySelectorAll('[data-a]').forEach(el=>{
+  const t0=el.dataset.t0!==undefined?+el.dataset.t0:-1e9, t1=el.dataset.t1!==undefined?+el.dataset.t1:1e9, a=el.dataset.a;
+  if(a==='none'){el.style.display=t<t1?'':'none';return;}
+  const pin=E(C((t-t0)/(a==='cap'?0.35:0.6))), pout=C((t1-t)/0.3); const o=Math.min(pin,pout);
+  let tr='';
+  if(a==='up')tr=`translateY(${(1-pin)*24}px)`; if(a==='pop')tr=`scale(${0.85+0.15*pin})`;
+  if(a==='cap')tr=`translateX(-50%) translateY(${(1-pin)*14}px)`; if(a==='win')tr=`translateY(${(1-pin)*40}px) scale(${0.98+0.02*pin})`;
+  if(a==='slide')tr=`translateX(${(1-pin)*560}px)`;
+  if(a==='rb'){el.style.maxHeight=(pin*40)+'px';el.style.overflow='hidden';}
+  el.style.opacity=o; el.style.transform=tr;
+  if(a==='up'&&el.classList.contains('msg')||el.classList.contains('fb')||el.classList.contains('typing'))el.style.display=(t<t0||t>t1)?'none':'';
+ });
+ document.querySelectorAll('[data-type]').forEach(el=>{const s=el.dataset.type,t0=+el.dataset.t0,t1=+el.dataset.t1;const n=Math.round(s.length*C((t-t0)/(t1-t0)));
+  el.textContent=s.slice(0,n); if(el.dataset.clear&&t>=+el.dataset.clear)el.textContent='';});
+ document.querySelectorAll('[data-count]').forEach(el=>{const v=+el.dataset.count,p=E(C((t-+el.dataset.c0)/(+el.dataset.c1-+el.dataset.c0)));el.textContent=(el.dataset.pre||'')+Math.round(v*p).toLocaleString();});
+ document.querySelectorAll('[data-h0]').forEach(el=>{const on=t>=+el.dataset.h0&&t<=+el.dataset.h1;el.classList.toggle('on',on);
+   if(el.classList.contains('hlm'))el.style.boxShadow=on?'0 0 0 3px #CDE7F5':'none';});
+ document.querySelectorAll('[data-p0]').forEach(el=>el.classList.toggle('pressed',t>=+el.dataset.p0&&t<=+el.dataset.p1));
+ // cursor in s5
+ const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+ if(t>=51.5&&t<=60.9){let k=0;while(k<CUR.length-2&&t>CUR[k+1][0])k++;const A=CUR[k],B=CUR[k+1];
+  const pa=A[1].el?pos(A[1].el):[A[1],A[2]], pb=B[1].el?pos(B[1].el):[B[1],B[2]]; const p=E(C((t-A[0])/Math.max(0.01,B[0]-A[0])));
+  const x=pa[0]+(pb[0]-pa[0])*p,y=pa[1]+(pb[1]-pa[1])*p; cur.style.left=(x-4)+'px';cur.style.top=(y-2)+'px';cur.style.opacity=C((t-52.4)/0.4);
+  const cl=[54.6,57.9].find(c=>t>=c&&t<c+0.5); if(cl){const q=(t-cl)/0.5;ring.style.opacity=1-q;ring.style.left=(x-30)+'px';ring.style.top=(y-30)+'px';ring.style.transform=`scale(${0.4+q})`;}else ring.style.opacity=0;}
+ else{cur.style.opacity=0;ring.style.opacity=0;}
+};
+window.DUR=84.0;
+</script></body></html>

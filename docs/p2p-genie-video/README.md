@@ -18,3 +18,10 @@ Slack screens use demo data (Acme Cloud Svcs, invoice 2400187), not client recor
 
 ## v2 light (`p2p-genie-golive-v2-light.mp4`)
 Same timeline and voice as v2; `light.css` appended to `p2p3.html` -> `p2p3l.html`, rendered with `render3l.js`. Slack windows stay dark (real screenshot is dark mode).
+
+## v3 (`p2p-genie-golive-v3.mp4`, 84s, 1080p30) – enterprise remake
+- One design system: Inter / Inter Display only, slate + one indigo accent, Lucide line icons (stroke 1.75), same card/radius/shadow everywhere, lower-third captions.
+- Slack screens rebuilt in HTML (not screenshots) so every bot name is **P2P Genie** with its PROD icon. Content is real PROD-format answers: Twilio last-3-invoices, Moana Roundhouse last payment, the Yes/No → Continue / Raise To Finance Team flow, and the escalation in #p2p-ap-team-feedback with the transcript thread.
+- Voice: Kokoro-82M, 70% af_heart + 30% af_bella blend, speed 0.94, one sentence per clip, mastered (HPF 75 Hz, -2 dB @250, +2.5 dB @3.5 kHz, de-esser, 3:1 compression), soft synthesized music bed ducked under the voice (~12 dB below), loudnorm -16 LUFS.
+- Rebuild: `python3 v3/tts.py <kokoro_dir> v3/vo v3/script.txt` → `bash v3/mixvo.sh` → music + mix (see v3/music.py) → `python3 v3/build.py` → `node v3/render.js all <dir> 0 2520` → ffmpeg mux.
+- Real names and emails appear (Jay Rathod, AP team). Blur them before sharing outside Tekion.
