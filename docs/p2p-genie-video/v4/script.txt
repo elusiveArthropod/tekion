@@ -1,0 +1,11 @@
+Meet P-to-P Genie. Now live for Tekion Finance.
+Every day, the AP Helpdesk gets around twenty-three new tickets. That's roughly five hundred a month.
+Most are routine questions about invoices, P.O.s, payments and approvals. And each one means a manual lookup across NetSuite, Zip and Confluence.
+Now, employees simply ask P-to-P Genie, right in Slack.
+Ask for the latest invoices from Twilio, and in seconds Genie returns each bill with its amount, status, due date and any payment hold.
+Behind the scenes, Genie writes a fresh query for every question.
+And before it runs, role-based access is applied automatically, so people only see the data they're allowed to see.
+Every answer asks for feedback. If it didn't help, the user can keep going with Genie, or raise it to the Finance team in one click.
+The escalation lands in the AP channel, tags the team, and carries the full conversation. No back and forth.
+More than a hundred and eighty approvers and P.O. owners can now self-serve. And the AP team gets its time back.
+P-to-P Genie. Ask it first.
