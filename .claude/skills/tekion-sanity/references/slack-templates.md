@@ -159,6 +159,37 @@ Publish and the application user were completed; login was not tested.
 ---
 ```
 
+SETUP_FAILED (the check could not build its own fixture; not a product verdict):
+
+```
+🛠️ **WFB — SETUP FAILED**
+
+The throwaway automation came out with the wrong shape in 3 attempts, so the Workflow Builder was not tested.
+
+**Seen** callable-from-automation trigger and "Respond to automation" end step; expected API trigger and API response
+**Kept** [sanity-…-wfb](https://…) for debugging until 18 Dec, definition JSON uploaded below
+
+---
+```
+
+Recovered PASS (SB after one rebuild request):
+
+```
+✅ **SB — PASS (recovered)**
+
+Solution built; 2 automations failed at first and built after one rebuild request. All 8 functional checks passed.
+
+**What ran**
+1. …
+2. ❌ First build: `Submit purchase request`, `Decide purchase request` FAILED — 33 min
+3. Rebuild requested in the solution chat; both COMPLETED — 6 min
+…
+
+**Intermittent defect** Workflow Agent save payload rejected by fastjson 2.0.64 · seen before 9 Dec ([alert](https://…)) · ticket-worthy, not a deploy blocker
+
+---
+```
+
 SKIPPED:
 
 ```
@@ -202,10 +233,10 @@ Verdict wording, pick one:
 
 ## Final (last reply; mention on-call only on ❌)
 
-`sanity_state.py render --final`, then two lines:
+`sanity_state.py render --final` (it lists retained assets with expiry), then two lines:
 
 ```
-**Cleanup** deleted: solution, dataset, 2 test cases, experiment · not deleted: none
+**Cleanup** deleted (passing checks): dataset, 2 test cases, experiment · retained (failing checks): listed above · not deleted: none
 <@oncall> decision needed: rollback or hotfix. Evidence is in this thread.
 ```
 

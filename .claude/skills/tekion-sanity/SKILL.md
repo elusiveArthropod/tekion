@@ -14,7 +14,8 @@ Hard rules:
 - **Pass/fail is defined per check in `references/checks.md`.** Do not soften a FAIL because the failure "looks unrelated". Report it, classify it, let the human decide.
 - **Every FAIL carries evidence**: a session or run link, the exact error text in a code block, and a screenshot path or Slack upload. A FAIL with no evidence is not allowed.
 - **Cookie expiry is its own status (⚠️ AUTH_EXPIRED)**, never reported as a platform failure. When it happens, post what is left and ask the user for a fresh cookie, then resume only the unfinished checks. **A test that runs out of its time budget, or cannot reach something outside the platform, is posted in the thread immediately as ⏱️ NOT_COMPLETED or 🚫 BLOCKED**, naming the limit or the URL, so nobody mistakes silence for a pass.
-- **Clean up what you created** (solution, dataset, test cases, experiment) at the end, in Prod and Pre-prod alike. Report anything you could not delete.
+- **Clean up on success, keep on failure.** A check that PASSes deletes what it created. A check that fails, does not complete, is blocked or cannot build its fixture keeps its assets for debugging, made safe (automations undeployed, apps unpublished, application users always deleted), for 3 days on Pre-prod and 24 hours on Prod. Full rule in `references/checks.md` → common rules. Report every retained or undeletable asset in the final post.
+- **A run writes only data back to the repo**: `references/platform-api.md` (discoveries) and `history/` (run records). It never edits `SKILL.md`, `references/checks.md`, `references/slack-templates.md` or the scripts, and never claims in Slack that the skill was "fixed": procedure changes are proposed to the user and made only after approval.
 - The browser cookie (and a token, if one was needed) goes into a `chmod 600` file in the scratchpad and is passed by path. Never print it, never put it in Slack, never commit it.
 - Slack messages: no model names, no hedging. Status, evidence, next action.
 
@@ -48,6 +49,12 @@ bash .claude/skills/tekion-sanity/scripts/ua_api.sh <base> <cookie-file> POST /a
 The probe must exit 0 (exit 2 is a login redirect: the cookie is dead, say so and stop). The API call should return HTTP 200 with the same cookie, since the platform UI calls `/api/*` with it. Only if it returns 401/403 while the probe passed, ask the user for the `x-ua-at` API token, store it the same way, and use `scripts/ua_api_hdr.sh` for API calls in this run; record the outcome in `references/platform-api.md` → AUTH MECHANISM so the next run knows.
 
 ## Process
+
+### 0. Expire retained assets from earlier runs
+
+List `history/*.json` for this tenant (same base URL). For each `retained` asset whose `expires` time has passed, or whose run thread has a reply `cleanup` (`slack_read_thread` on that file's `thread_ts`), delete it with the PASS cleanup steps of its check, verify, and set its `deleted` time in the file. Only touch assets listed in those files and stamped by that run. Do this before the plan post; mention the count in the plan post (`expired retained assets removed: N`).
+
+Nothing watches a thread after a run ends, so a `cleanup` reply is acted on by the next run, or at once if someone invokes `/tekion-sanity cleanup`: then collect only the base URL and cookie, do this step for every retained asset of that tenant whether expired or not, commit the updated history files, reply in each affected thread with what was deleted, and stop.
 
 ### 1. Initialise and announce
 
@@ -101,14 +108,17 @@ Then `sanity_state.py ... render --final`, post it as the last thread reply (eac
 
 ### 4. Clean up and record
 
-- Delete everything the run created, through the API (`references/platform-api.md`). List what could not be deleted in the final post.
-- Append any newly discovered selector, API body or entity type to `references/platform-api.md` so the next run does not rediscover it. Commit that change on the session branch and push it. Never commit anything from the scratchpad.
+- Apply the retention rule per check: delete what passing checks created, keep and make safe what failing or incomplete checks created (`references/checks.md` → common rules). The final post lists retained assets with links and their expiry, and anything that could not be deleted.
+- Write the run record: `python3 .claude/skills/tekion-sanity/scripts/sanity_state.py <state> export-history .claude/skills/tekion-sanity/history`. One file per run (`<env>-<stamp>.json`) so parallel runs never conflict. It holds every check's status, note and error signatures, the alerts, the retained assets with expiry, and the results thread ts.
+- Append newly discovered selectors, API bodies or entity types to `references/platform-api.md` so the next run does not rediscover them.
+- Commit only those two paths, push the session branch, then merge the session branch into the default branch `claude/atlas-install-script-1uimwg` and push it (fetch first; merge, never force; on a conflict in `platform-api.md` keep both sides). Discoveries left on a session branch are invisible to the next run: both 14 Dec runs' findings were stranded that way. Never commit anything from the scratchpad.
 
 ## Reading the verdict
 
 - ✅ all checks PASS and no new deployment-related alert: team goes to sleep.
 - ❌ any check FAIL: the on-call person reads the evidence and decides on rollback. This skill recommends, never rolls back.
 - ⚠️ AUTH_EXPIRED on some checks: not a platform verdict. Resume with a new cookie; after 15 min without one the check is posted as ⏱️ NOT_COMPLETED.
+- 🛠️ SETUP_FAILED: the check's own fixture could not be built correctly; not a product verdict. The fixture is kept for debugging.
 - ⏱️ NOT_COMPLETED or 🚫 BLOCKED: the test did not finish or could not reach something outside the platform. The thread reply says which limit or which URL. The verdict is INCOMPLETE, not FAILED, unless another check failed.
 - Pre-existing alert noise is reported as such, separately from deployment-related failures. Do not let it decide the verdict, but do not hide it either.
 
