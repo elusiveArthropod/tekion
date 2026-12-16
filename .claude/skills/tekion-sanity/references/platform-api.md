@@ -215,3 +215,48 @@ Ran in parallel with a PRE-PROD finance run; every delete was tied to this run's
 - Interface id now `app-<5 chars>`; objects `obj_xxxxx`; automations tagged `solution-builder-stub` (+ `AI Generated` once built); failed build leaves a START/STOP stub at version 0.
 - Preview: solution URL `&tab=preview`; app iframe `iframe[src*="agent-api/preview"]` → `/agent-api/preview/b/<interfaceId>/main/<route>` on the platform origin. Controls carry data-test-id (vendors-new-button, vendor-status-select, request-vendor-select, request-submit-button, metric-status-submitted, budget-chart-card, nav-dashboard); selects are role=option lists. Fresh app needs "Set up admin profile" (email prefilled; fill name, department).
 - Delete storage object (UI): `tr[data-test-id=<objId>]` → last `button` in row → `li:has-text("Delete")` → dialog "Delete Object?" → button "Delete".
+
+## Run of 2026-12-14 21:51 IST (PRE-PROD finance) — verified details, grouped by check
+
+Supersedes the older notes above where they conflict.
+
+### Probe and API tooling
+- `ua_probe.mjs --actions` takes a path to a JSON file, not inline JSON (inline fails with ENAMETOOLONG).
+- `ua_api.sh` prints "HTTP nnn" on stderr: use `2>/dev/null` before piping to a JSON parser.
+- The cookie `_at=2_<uuid>_00` alone again served the UI and every `/api/*` call; no token was needed.
+
+### SB (PASS, 8/8; build 27 min)
+- Start: "New solution" is an `<a>` to `/p/0/solutions/ai-create` (no dialog; heading "What will you build today"). Input `textarea[placeholder*='Describe it in plain words']`, `fill` + `press Enter`. Within ~15 s the page becomes `/p/0/solutions/<e_solution>?chatId=<sessionId>&tab=plan` (chatId = observability session id). The `e_solution` is created at once (status planning, name = prompt) and later renamed to the stamp name.
+- **No clarification and no Approve control this run**: `approvedPlanId` was set equal to `planId` automatically and status went planning → building ~7 min after submit, then built ~27 min later. Confirm the build with `GET /api/entity/e_solution/<id>` (status building/built), not with the button. Do not detect Approve with `/Approve/`: the solution-options button's aria-label holds the prompt, which contains "Approved"; match exact text `^Approve`.
+- Busy marker `button[aria-label='Stop generating response']` plus "Running N agent(s)". Tabs are `role=tab` buttons (Plan, Preview, Code, Data sources, Objects, Trace, More); `&tab=preview` opens Preview.
+- **Functional surface:** the Preview iframe is `<base>/agent-api/preview/b/<interfaceId>/main?v=3.0`, same-origin, works with the cookie, not WAF-blocked. Drive it as a top-level page. Routes `/`, `/vendors`, `/vendors/<id>`, `/requests`, `/requests/new`, `/requests/<id>`, `/budgets`, `/users`, `/notifications`. Inputs have ids `<form>-<field>`; selects are a button with that id + hidden native select, options `div[role=option]` (`:has-text`, not `:text-is`).
+- Generated app roles come from the generated app_user object (record id = email); bootstrap with "Set me up as the first Admin"; switch roles with `POST /api/entity/<objId>/update/<email>` (`properties.role`). Managers do not see their own requests under "Needs my decision".
+- Assertion 6 caveat: the plan made Manager approval final for amounts ≤ 5000, so a 100 USD request goes Submitted → Finance Approved. Accepted as PASS with the caveat posted.
+- Trace: the planner session has 2 traces; trace 1 (~29 min) holds inline "Application Agent" and "Workflow Agent" spans (7 × Compile And Save / Trigger Run / Deploy Workflow), trace 2 (~16 min) is the app build ending Build, Set Default Page, Verify Object Bindings, Commit. No error steps this run.
+- Interface ids are now `app-<5 alnum>` (code-mode, `manifest.mode: code`); find with `e_interface` name CONTAINS the stamp (the `createdTime` GT filter returned nothing). Code builder `/p/0/interfaces/code-builder/<id>`.
+- Storage objects are now `obj_xxxxx` with stamped names (`sb<stamp>_vendor`, hyphens accepted). New-object listing: aggregation body with filter `{"field":"cTm","op":"GT","values":[<startMs>]}`.
+- Generated automations carry the tags "AI Generated" and "solution-builder-stub".
+
+### SB-APP (BLOCKED)
+- Publish is on the solution Preview toolbar (the interface overview has none): popover with "Tag this version" (V1), `input[placeholder='Add notes for the release']`, Access (app URL, "Visible in Enterprise Brain"); confirm with the last button whose text is exactly `Publish`; success "<name> is live · V1". No unpublish control; deleting the interface removes it.
+- App users: `/p/0/interfaces/<id>/settings/users` → New User → "Create New User" (`#root.name`, `#root.username`, `#root.contactDetails.email`, `#root.password`, `#root.applicationId`, `#root.state`, `#root.roleIds` = only "Default Role", `#root.userSessionType`), `button:has-text('Create User')` → `POST /api/user`. Password policy: 8–64 chars, upper, lower, digit, special from `@$!%*?&`, no sequences, no char more than twice in a row; a weak password returns 500 errorCode 5008 with **no UI feedback** (hook `fetch` to see it). Delete: `tr[data-test-id='<userId>']` kebab → Delete → dialog Delete. `GET /api/user/<id>` is 404 even for a live user.
+- Runtime host is now `<interfaceId>.tensor.toc.tekioncloud.xyz`: it has DNS (ALB aws-alb-tst-global-ext) but AWS WAF returns 403 "IP not in authorized allowlist for this endpoint" (egress 160.79.106.150 this run). `ua_probe.mjs` labels that 403 AUTH_EXPIRED; it is BLOCKED.
+- Storage object UI delete: the row's only button is the kebab → `li` with text exactly `Delete` → `[role=dialog]` "Delete Object?" → Delete.
+
+### WFB (PASS, 11 min)
+- In one builder chat only the latest reply carries "Response has been generated" (the count stays 1): wait until `lastIndexOf('Response has been generated')` > `lastIndexOf(<first 40 chars of the sent message>)`.
+- "Create manually" is not a single leaf: JS-click the shortest element whose text includes it.
+- A copilot-built setup (~20 s) adds a STOP `callables_return_response_to_api` "Respond 200" node on its own. Canvas label = node `subTitle`; `title` = action name.
+
+### FDE-UI / FDE-QA / FDE-CRUD (all PASS)
+- Selectors unchanged. The panel's JS click can fire before the button is live: wait 3 s, click the right-most button matching /AI FDE/, re-click every 4.5 s until a visible `div[contenteditable='true'][role='textbox']` appears.
+- Replies now start with "HH:MM Thought for Ns" (strip before counting words). D1 and D2 each ask one confirmation; the D1 confirmation has its own end marker.
+- The object-list aggregation API (limit 200 + offset) works for snapshots; fields lookup responses are wrapped in `{"response":...}`. `/observability/sessions/<sid>` redirects to the latest trace.
+
+### EVAL (PASS, run 43 s)
+- Completed `experiment_runs` carry `AvgTestCaseRunTime` and `total_time_taken` (string, seconds). Metric `e_6ae06cf9d4501754c758f443` is "P2P | Answer Relevancy": FDE answers score low with `result:false` by design.
+
+### ALERTS
+- Pre-existing on finance (not deploy-related): "Confluence Store UserSpace" → "Confluence Space -> UserGroups" fails hourly at :37 UTC on CONNECTION `69537403da982d246a032b46` not found (5002); "FV · Flux bulk draft · entity" runs stay In Progress > 15 min (alerts since at least 11 Dec).
+- Solution Builder builds raise many Finance "Node In Progress" alerts (Agent Executor, Retrigger Agent Executor, Execute Tool Wrapper, Generate App via solution builder, Generate Code App, …) whose run ids share the SB session's ObjectId time prefix: these are the build itself, not failures.
+- Slack: `slack_complete_file_upload` must carry `channel_id` and `thread_ts`; a file completed without a channel cannot be shared later.
