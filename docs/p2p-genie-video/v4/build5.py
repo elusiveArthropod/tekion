@@ -161,9 +161,9 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 .prog{{position:absolute;left:0;bottom:0;height:6px;background:var(--y);z-index:30}}
 .scene{{position:absolute;inset:0;opacity:0;z-index:2}}
 .tag{{display:inline-block;background:var(--ink);color:#fff;font:700 16px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;padding:8px 11px 7px}}
-.tag.y{{background:var(--y);color:var(--ink)}}
+.tag.y{{background:var(--ink);color:#fff}}
 .h1{{font-family:var(--fd);font-weight:600;color:var(--ink);line-height:1.02;letter-spacing:-.005em}}
-.mark{{background:linear-gradient(transparent 14%,var(--y) 14%,var(--y) 90%,transparent 90%);padding:0 .1em;margin:0 -.04em}}
+.mark{{background:var(--ink);color:var(--paper);padding:0 .14em;margin:0 .02em;border-radius:6px;box-decoration-break:clone}}
 .rule{{width:150px;height:14px;background:var(--ink)}}
 .box{{background:var(--card);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:12px}}
 .blk{{background:var(--ink);color:#fff;border-radius:14px;box-shadow:8px 8px 0 #9A958B;display:flex;align-items:center;justify-content:center}}
@@ -171,16 +171,22 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 .ic{{width:30px;height:30px;flex:none;stroke-width:1.75}}
 .lbl{{font:500 26px/1.3 var(--fd);color:var(--tx);text-align:center;letter-spacing:.005em}}
 .hd{{position:absolute;left:var(--L);top:150px}} .hd .h1{{font-size:92px;margin-top:24px}}
+.shot{{position:absolute;left:50%;transform:translateX(-50%);width:1062px;background:#1B1D21;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--ink);border-radius:14px;overflow:hidden}}
+.shot .bar{{height:62px;background:#121316;display:flex;align-items:center;gap:14px;padding:0 22px;color:#F2F2F2;font:700 28px/1 var(--fd);letter-spacing:.01em}}
+.shot .bar img{{width:36px;height:36px}} .shot .bar .ic{{width:26px;height:26px}} .shot .bar .tag{{margin-left:auto}}
+.tag.w{{background:#F2F2F2;color:var(--ink)}}
+.shot .vp{{position:relative;overflow:hidden}} .shot .vp img{{display:block;width:1062px}} .shot .crop{{overflow:hidden}}
+.shot .cover{{position:absolute;left:0;right:0;background:#1B1D21}} .hot{{position:absolute}}
 /* captions */
 .cap{{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 24px 15px;
  font:600 32px/1.2 var(--f);white-space:nowrap;opacity:0;z-index:40;letter-spacing:-.005em}}
-.cap .w{{color:#86837D}} .cap .w.done{{color:#fff}} .cap .w.ac.done{{color:var(--y)}} .cap .w.now{{color:var(--y)}}
+.cap .w{{color:#86837D}} .cap .w.done{{color:#fff}} .cap .w.now{{color:#fff;box-shadow:inset 0 -4px 0 var(--y)}}
 /* s1 / s8 hero: one centred group */
 .hero{{position:absolute;left:0;right:0;top:0;bottom:130px;display:flex;align-items:center;justify-content:center;gap:130px}}
 .hero .h1{{font-size:184px}} .hero .sub{{font:500 44px/1.25 var(--fd);color:var(--mu);margin-top:30px;letter-spacing:.005em}}
 .hero .tags{{margin-top:40px;display:flex;gap:14px}}
-.logo{{width:340px;height:340px;border-radius:44px;border:3px solid var(--ink);box-shadow:14px 14px 0 var(--ink);overflow:hidden;flex:none;background:#3F51D8}}
-.logo img{{width:100%;height:100%;display:block;transform:scale(1.04)}}
+.logo{{width:340px;height:340px;border-radius:70px;box-shadow:14px 14px 0 var(--ink);overflow:hidden;flex:none}}
+.logo img{{width:100%;height:100%;display:block}}
 /* s2 stats: ruled two-column like the reference's tables */
 .stats{{position:absolute;left:var(--L);right:var(--L);top:430px;display:grid;grid-template-columns:1fr 1fr;gap:80px}}
 .stat{{border-top:4px solid var(--ink);padding-top:30px}}
@@ -242,9 +248,9 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 .arr:after{{content:'';position:absolute;right:-2px;top:-9.5px;border-left:16px solid var(--ink);border-top:8px solid transparent;border-bottom:8px solid transparent}}
 .arr.l:after{{right:auto;left:-2px;border-left:0;border-right:16px solid var(--ink)}}
 .pillx{{position:absolute;margin-top:-16px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:9px 18px;font:600 22px/1 var(--f);color:var(--ink);white-space:nowrap;display:flex;gap:8px;align-items:center}}
-.pillx.y{{background:var(--y)}} .pillx .ic{{width:22px;height:22px}}
+.pillx.y{{background:var(--ink);color:#fff}} .pillx .ic{{width:22px;height:22px}}
 .sqlb{{position:absolute;background:#fff;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:12px;padding:22px 26px;font:500 21px/1.65 var(--mono);color:var(--ink);white-space:pre}}
-.sqlb .rb{{background:var(--y);margin:0 -12px;padding:0 12px;display:block}}
+.sqlb .rb{{background:var(--ink);color:#fff;margin:0 -12px;padding:0 12px;display:block}}
 .note{{position:absolute;border-left:5px solid var(--y);padding:4px 0 4px 18px;font:500 28px/1.4 var(--fd);color:var(--tx)}}
 .note b{{font-weight:600;color:var(--ink)}}
 /* s7 */
@@ -293,15 +299,13 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 </section>
 
 <section class="scene" id="s3" data-s0="{SC[3][0]}" data-s1="{SC[3][1]}">
- <div class="box chat" style="top:110px;height:720px" data-t0="{SC[3][0]:.2f}" data-a="win">
-  <div class="chh"><img src="genie.png"><span class="t">P2P Genie</span><span class="tag">Slack · Direct message</span></div>
-  <div class="feed">
-   <div class="intro"><img src="genie.png"><div><div class="a">P2P Genie</div><div class="b">Ask about invoices, POs, payments and approvals</div></div></div>
-   {chat_msg(AV_U,'Jay Rathod',Q_TW,t0=t_sent)}
-   <div class="typing" data-t0="{t_sent+0.2:.2f}" data-t1="{L0(5)+0.5:.2f}" data-a="fade">P2P Genie is typing&hellip;</div>
-   {chat_msg(AV_G,'P2P Genie',bills_tw(),t0=L0(5)+0.5,app=True)}
-  </div>
-  <div class="compose"><span class="typed" data-type="{Q_TW}" data-t0="{t_type0:.2f}" data-t1="{t_type1:.2f}" data-clear="{t_sent:.2f}"></span><span class="caret"></span><span class="ph" data-t1="{t_type0:.2f}" data-a="none">Message P2P Genie</span><span class="send">{icon('send')}</span></div>
+ <div class="shot" style="top:46px" data-t0="{SC[3][0]:.2f}" data-a="win" data-g0="{W(5,'seconds')-0.5:.2f}" data-gtop0="330" data-gtop1="46">
+  <div class="bar"><img src="genie.png"><span>P2P Genie</span><span class="tag w">Slack &middot; Direct message</span></div>
+  <div class="vp" style="height:806px" data-g0="{W(5,'seconds')-0.5:.2f}" data-gh0="210" data-gh1="806"><div class="scr" data-y0="{W(5,'returns'):.2f}" data-y1="{L1(5)+0.2:.2f}" data-dy="310">
+   <img src="shot_twilio.png">
+   <div class="cover" style="top:0;height:150px" data-t0="{W(4,'ask')-0.2:.2f}" data-a="out"></div>
+   <div class="cover" style="top:150px;bottom:0" data-t0="{W(5,'seconds')-0.25:.2f}" data-d="1.6" data-a="reveal"></div>
+  </div></div>
  </div>
 </section>
 
@@ -327,34 +331,26 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 </section>
 
 <section class="scene" id="s5" data-s0="{SC[5][0]}" data-s1="{SC[5][1]}">
- <div class="box chat" style="top:96px;height:780px;transform:translateX(-50%)">
-  <div class="chh"><img src="genie.png"><span class="t">P2P Genie</span><span class="tag">Slack · Direct message</span></div>
-  <div class="feed">
-   {chat_msg(AV_U,'Jay Rathod',Q_MO)}
-   {chat_msg(AV_G,'P2P Genie',mo_ans,app=True)}
-   <div class="fb" data-t0="{L0(8)+0.2:.2f}" data-a="msg"><div>&#128075; Was this answer helpful? Are you satisfied with agent output?</div>
-    <div class="btns"><span class="btn pri">Yes</span><span class="btn" id="noBtn" data-p0="{t_noclick:.2f}" data-p1="{t_noclick+0.35:.2f}">No</span></div></div>
-   <div class="fb" data-t0="{t_noclick+0.5:.2f}" data-a="msg"><div>Would you like to keep going, or send this to the Finance team?</div><div class="btns"><span class="btn">Continue with P2P Agent</span><span class="btn y" id="raiseBtn" data-p0="{t_raise:.2f}" data-p1="{t_raise+0.35:.2f}">Raise To Finance Team</span></div></div>
+ <div class="shot" style="top:150px">
+  <div class="bar"><img src="genie.png"><span>P2P Genie</span><span class="tag w">Slack &middot; Direct message</span></div>
+  <div class="vp" style="height:500px">
+   <div class="crop" style="height:316px"><img src="shot_twilio.png" style="margin-top:-800px"></div>
+   <div class="hot" id="noBtn" style="left:248px;top:231px;width:100px;height:49px"></div>
+   <div style="position:relative" data-t0="{t_noclick+0.5:.2f}" data-a="msg"><img src="shot_buttons.png">
+    <div class="hot" id="raiseBtn" style="left:440px;top:65px;width:261px;height:49px"></div></div>
   </div>
-  <div class="compose"><span class="ph">Message P2P Genie</span><span class="send">{icon('send')}</span></div>
  </div>
  <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#141414" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
  <div class="ring" id="ring"></div>
 </section>
 
 <section class="scene" id="s6" data-s0="{SC[6][0]}" data-s1="{SC[6][1]}">
- <div class="box esc">
-  <div class="chh">{icon('lock')}<span class="t">p2p-ap-team-feedback</span><span class="tag">AP channel</span></div>
-  <div class="feed" style="justify-content:flex-start">
-   {chat_msg(AV_G,'P2P Genie',f"""<b>Escalated from P2P Genie</b><br><b>Raised by:</b> <span class="mention">@Jay Rathod</span><br><b>Question:</b> {Q_MO}
-<div style="margin-top:14px"><span class="mention" data-h0="{t_tags:.2f}" data-h1="{L1(9)+0.5:.2f}">@Ambarish C</span> <span class="mention" data-h0="{t_tags+0.15:.2f}" data-h1="{L1(9)+0.5:.2f}">@Pushpender Dixit</span> please review. The full conversation is in the thread. The user asked in a DM, so please reply to them directly.</div>
-<div style="margin-top:14px;font-weight:700;text-decoration:underline">2 replies</div>""",app=True,t0=L0(9))}
-  </div>
+ <div class="shot" style="top:46px;left:auto;right:140px;transform:none">
+  <div class="bar">{icon('lock')}<span>p2p-ap-team-feedback</span><span class="tag w">AP channel</span></div>
+  <div class="vp" style="height:806px"><div class="scr" data-y0="{t_thread:.2f}" data-y1="{t_thread+1.4:.2f}" data-dy="190"><img src="shot_esc.png"></div></div>
  </div>
- <div class="box thr" data-t0="{t_thread:.2f}" data-a="slide">
-  <div class="chh"><span class="t">Thread</span><span class="tag">Full conversation</span></div>
-  <div class="feed" style="justify-content:flex-start">{chat_msg(AV_G,'P2P Genie','<b>Conversation with P2P Genie</b><div style="margin-top:12px"><b>User:</b> '+Q_MO+'</div><div style="margin-top:12px"><b>P2P Genie:</b> '+mo_ans+'</div>',app=True)}</div>
- </div>
+ <div class="note" style="left:140px;top:250px;width:420px" data-t0="{t_tags:.2f}" data-a="up"><b>Tags the AP team</b><br>right in their channel</div>
+ <div class="note" style="left:140px;top:520px;width:420px" data-t0="{t_thread:.2f}" data-a="up"><b>Full conversation</b><br>in the thread, nothing to re-ask</div>
 </section>
 
 <section class="scene" id="s7" data-s0="{SC[7][0]}" data-s1="{SC[7][1]}">
@@ -395,13 +391,15 @@ window.seek=function(t){{
  document.querySelectorAll('[data-a]').forEach(el=>{{
   const t0=el.dataset.t0!==undefined?+el.dataset.t0:-1e9, t1=el.dataset.t1!==undefined?+el.dataset.t1:1e9, a=el.dataset.a;
   if(a==='none'){{el.style.display=t<t1?'':'none';return;}}
-  const pin=E(C((t-t0)/(a==='cap'?0.06:0.55))), pout=C((t1-t)/(a==='cap'?0.05:0.3)); const o=Math.min(pin,pout);
+  const pin=E(C((t-t0)/(el.dataset.d?+el.dataset.d:(a==='cap'?0.06:0.55)))), pout=C((t1-t)/(a==='cap'?0.05:0.3)); const o=Math.min(pin,pout);
   let tr='';
   if(a==='up')tr=`translateY(${{(1-pin)*26}}px)`; if(a==='pop')tr=`scale(${{0.9+0.1*pin}})`;
   if(a==='cap')tr=`translateX(-50%)`; if(a==='win')tr=`translateX(-50%) translateY(${{(1-pin)*40}}px)`;
   if(a==='slide')tr=`translateX(${{(1-pin)*700}}px)`;
   if(a==='wipe'){{el.style.clipPath=`inset(-20px ${{(1-pin)*100}}% -20px 0)`;el.style.opacity=pout;return;}}
   if(a==='rb'){{el.style.opacity=pin;return;}}
+  if(a==='out'){{el.style.opacity=1-pin;return;}}
+  if(a==='reveal'){{el.style.clipPath=`inset(${{pin*100}}% 0 0 0)`;return;}}
   if(a==='msg'){{el.style.display=(t<t0||t>t1)?'none':'';tr=`translateY(${{(1-pin)*14}}px)`;}}
   if(a==='fade'&&el.classList.contains('typing'))el.style.display=(t<t0||t>t1)?'none':'';
   el.style.opacity=o; el.style.transform=(el.dataset.base||'')+tr;
@@ -409,6 +407,8 @@ window.seek=function(t){{
  document.querySelectorAll('[data-type]').forEach(el=>{{const s=el.dataset.type,t0=+el.dataset.t0,t1=+el.dataset.t1;const n=Math.round(s.length*C((t-t0)/(t1-t0)));
   el.textContent=s.slice(0,n); if(el.dataset.clear&&t>=+el.dataset.clear)el.textContent='';}});
  document.querySelectorAll('[data-count]').forEach(el=>{{const v=+el.dataset.count,p=E(C((t-+el.dataset.c0)/(+el.dataset.c1-+el.dataset.c0)));el.textContent=(el.dataset.pre||'')+Math.round(v*p).toLocaleString();}});
+ document.querySelectorAll('[data-g0]').forEach(el=>{{const p=E(C((t-+el.dataset.g0)/0.7));if(el.dataset.gtop0)el.style.top=(+el.dataset.gtop0+(+el.dataset.gtop1-+el.dataset.gtop0)*p)+'px';if(el.dataset.gh0)el.style.height=(+el.dataset.gh0+(+el.dataset.gh1-+el.dataset.gh0)*p)+'px';}});
+ document.querySelectorAll('[data-dy]').forEach(el=>{{const p=E(C((t-+el.dataset.y0)/(+el.dataset.y1-+el.dataset.y0)));el.style.transform=`translateY(${{-p*+el.dataset.dy}}px)`;}});
  document.querySelectorAll('[data-w0]').forEach(el=>{{const a=+el.dataset.w0,b=+el.dataset.w1;el.classList.toggle('now',t>=a&&t<b);el.classList.toggle('done',t>=b);}});
  document.querySelectorAll('[data-h0]').forEach(el=>el.classList.toggle('on',t>=+el.dataset.h0&&t<=+el.dataset.h1));
  document.querySelectorAll('[data-p0]').forEach(el=>el.classList.toggle('pressed',t>=+el.dataset.p0&&t<=+el.dataset.p1));
