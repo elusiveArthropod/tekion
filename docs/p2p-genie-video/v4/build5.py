@@ -116,6 +116,21 @@ def msg(av, name, time, body, app=False, t0=None, cls=''):
     return f'<div class="msg {cls}"{da}>{av}<div class="mb"><div class="mh"><b>{name}</b>{tag}<span class="mt">{time}</span></div><div class="mtx">{body}</div></div></div>'
 def hl(text, t0, t1): return f'<span class="hl" data-h0="{t0:.2f}" data-h1="{t1:.2f}">{text}</span>'
 def tagl(s): return f'<span class="tag">{s}</span>'
+import os
+FONT_CSS = ''
+if os.environ.get('FONT') == 'jakarta':
+    FONT_CSS = """@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;src:url(PlusJakartaSans.ttf)}
+:root{--fd:'Plus Jakarta Sans','Inter',sans-serif}
+.brand{font:800 30px/1 var(--fd)!important;letter-spacing:-.02em}
+.h1{font-weight:800!important;letter-spacing:-.03em!important;line-height:1.04!important}
+.hero .h1{font-size:132px!important} .hd .h1{font-size:68px!important}
+.hero .sub{font-size:33px!important;font-weight:500!important;letter-spacing:-.01em!important}
+.stat .n{font-size:176px!important;font-weight:800!important;letter-spacing:-.04em} .stat .l{font-size:34px!important;font-weight:700!important;letter-spacing:-.015em} .stat .s{font-size:22px!important}
+.qt .n{font-size:36px!important;font-weight:700!important;letter-spacing:-.02em} .qt .q{font-size:21px!important}
+.lbl{font-size:21px!important;font-weight:600!important} .sys .lk{font-size:26px!important;font-weight:700!important} .chip{font-size:25px!important;font-weight:700!important}
+.shot .bar{font-size:22px!important;font-weight:700!important;letter-spacing:-.01em!important} .note{font-size:22px!important}
+.kpi .n{font-size:58px!important;font-weight:800!important;letter-spacing:-.035em} .kpi .l{font-size:23px!important;font-weight:700!important;letter-spacing:-.01em} .kpi .s{font-size:19px!important}
+"""
 
 # ================= v5 layout: centred compositions, one type system, themed chat cards =================
 h_end = L1(5) + 0.4
@@ -258,7 +273,7 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 .kpi{{padding:34px 32px 36px;min-height:370px}} .kpi .blk{{width:84px;height:84px;border-radius:12px;box-shadow:6px 6px 0 #9A958B}}
 .kpi .n{{white-space:nowrap;font:700 82px/1 var(--fd);color:var(--ink);margin-top:30px}}
 .kpi .l{{white-space:nowrap;font:600 31px/1.15 var(--fd);color:var(--ink);margin-top:12px}} .kpi .s{{font:500 24px/1.3 var(--fd);color:var(--mu);margin-top:10px}}
-</style></head><body><div id="stage">
+{FONT_CSS}</style></head><body><div id="stage">
 {spiral()}
 <div class="prog" id="prog"></div>
 
@@ -333,11 +348,12 @@ html,body{{width:1920px;height:1080px;overflow:hidden;background:var(--paper);fo
 <section class="scene" id="s5" data-s0="{SC[5][0]}" data-s1="{SC[5][1]}">
  <div class="shot" style="top:150px">
   <div class="bar"><img src="genie.png"><span>P2P Genie</span><span class="tag w">Slack &middot; Direct message</span></div>
-  <div class="vp" style="height:500px">
-   <div class="crop" style="height:316px"><img src="shot_twilio.png" style="margin-top:-800px"></div>
-   <div class="hot" id="noBtn" style="left:248px;top:231px;width:100px;height:49px"></div>
+  <div class="vp" style="height:560px">
+   <div class="crop" style="height:171px"><img src="shot_twilio.png" style="margin-top:-945px"></div>
+   <div class="hot" id="noBtn" style="left:248px;top:86px;width:100px;height:49px"></div>
    <div style="position:relative" data-t0="{t_noclick+0.5:.2f}" data-a="msg"><img src="shot_buttons.png">
     <div class="hot" id="raiseBtn" style="left:440px;top:65px;width:261px;height:49px"></div></div>
+   <div style="position:relative" data-t0="{t_raise+0.7:.2f}" data-a="msg"><img src="shot_confirm.png"></div>
   </div>
  </div>
  <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#141414" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
