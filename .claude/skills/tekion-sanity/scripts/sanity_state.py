@@ -3,6 +3,7 @@
 
   sanity_state.py <state.json> init --env PRE-PROD --base-url URL --checks "SB,SB-APP,WFB,FDE-UI,FDE-QA,FDE-CRUD,EVAL,ALERTS" [--window-min 60]
   sanity_state.py <state.json> set  <check> <status> ["note"] [--evidence URL]   status: PENDING RUNNING PASS FAIL AUTH_EXPIRED SKIPPED NOT_COMPLETED BLOCKED SETUP_FAILED  (times render in IST)
+  sanity_state.py <state.json> warn <check> "<text>"   add a warning (recovered tool error, fixture problem); the check keeps its status
   sanity_state.py <state.json> slack-ts <ts>          remember the Slack root post ts
   sanity_state.py <state.json> render [--plan|--progress|--final] [--max-chars 1500]
         print a Slack-formatted message; over --max-chars it is split on line boundaries into parts
@@ -94,6 +95,11 @@ def main():
         if note: c["note"] = note
         if a.evidence: c["evidence"].append(a.evidence)
         save(a.state, s); print(f"{check} -> {status}"); return
+    if a.cmd == "warn":
+        check, text = a.rest[0], a.rest[1]
+        c = s["checks"].setdefault(check, {"status": "PENDING", "note": "", "evidence": []})
+        c.setdefault("warnings", []).append(text); c["updated"] = now()
+        save(a.state, s); print(f"{check} warning {len(c['warnings'])}"); return
     if a.cmd == "slack-ts":
         s["slack_ts"] = a.rest[0]; save(a.state, s); return
     if a.cmd == "retain":
@@ -127,7 +133,9 @@ def main():
         lines = []
         def check_line(k, v, with_status):
             line = f"{ICON[v['status']]}  `{k}`"
-            if with_status: line += f"  **{v['status']}**"
+            if with_status:
+                n = len(v.get("warnings", []))
+                line += f"  **{v['status']}**" + (f" ({n} warning{'s' if n > 1 else ''})" if n else "")
             else: line += f"  {LABEL.get(k, k)}"
             if with_status and v["note"]: line += f" — {v['note']}"
             if with_status and v["evidence"]: line += f" · [evidence]({v['evidence'][-1]})"
@@ -149,13 +157,19 @@ def main():
             elif done == len(checks) and incomplete: head = "⏱️ **SANITY INCOMPLETE"
             elif done == len(checks): head = "✅ **SANITY PASSED"
             else: head = "⏳ **SANITY IN PROGRESS"
-            lines += [f"{head} — {s['env']}**", f"_{done}/{len(checks)} checks finished · {now()}_", ""]
+            nw = sum(len(v.get("warnings", [])) for v in checks.values())
+            lines += [f"{head} — {s['env']}**" + (f" · {nw} warning{'s' if nw > 1 else ''}" if nw else ""), f"_{done}/{len(checks)} checks finished · {now()}_", ""]
             lines += [check_line(k, v, True) for k, v in checks.items()]
             if a.final:
                 rem = [k for k, v in checks.items() if v["status"] not in TERMINAL]
                 sus = [x for x in s["alerts"] if x.get("classification") == "deployment-suspect"]
-                lines += ["", f"**Alert watch** {hhmm(s['alert_since'])} → {now()[-9:]} · {len(s['alerts'])} new failed run(s), {len(sus)} deployment-suspect",
+                rec = [x for x in s["alerts"] if x.get("classification") == "sanity-triggered-recovered"]
+                lines += ["", f"**Alert watch** {hhmm(s['alert_since'])} → {now()[-9:]} · {len(s['alerts'])} new failed run(s), {len(sus)} deployment-suspect" + (f", {len(rec)} recovered by the agent" if rec else ""),
                           "_Alerts from before this run were intentionally not read._"]
+                warns = [(k, w) for k, v in checks.items() for w in v.get("warnings", [])]
+                if warns:
+                    lines += ["", f"**Warnings** {len(warns)} · recovered or fixture-related, not counted as failures"]
+                    lines += [f"• `{k}` {w}" for k, w in warns[:8]]
                 if rem: lines += ["", f"**Still open** {', '.join(rem)}"]
                 if incomplete: lines += [f"**Not completed, blocked or setup failed** {', '.join(incomplete)} — see their replies above for the reason"]
                 live = [r for r in s.get("retained", []) if not r.get("deleted")]

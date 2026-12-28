@@ -35,7 +35,7 @@ PASS, list form:
 Workflow Builder explained a throwaway automation, added one node, removed it. Nothing else changed.
 
 **What ran**
-1. Created `sanity-finance-20261128-1812-wfb` via the copilot: API-callable trigger, Groovy `step one`, 1 s Delay — 42 s
+1. Created `sanity-finance-20261128-1812-wfb` from the template: API trigger, Groovy `step one`, 1 s Delay, Respond 200 (`status: 200`) — 20 s
 2. Explain: trigger and both nodes named in order — 8 s
 3. Detail question: Delay node answered correctly — 1 s
 4. Add node: Groovy `return "sanity node ok"` after the Delay, version 2 — 10 s
@@ -48,6 +48,28 @@ Workflow Builder explained a throwaway automation, added one node, removed it. N
 • No other Workflow Builder sessions failing
 
 **Evidence** [Part A session](https://…) · [Part B session](https://…) · 18:28 IST
+
+---
+```
+
+PASS with warnings (approved 28 Dec): the status stays PASS; the headline adds the count, and a **Warnings** section comes after **What ran** (or after **Verified** if there is one). One bullet per warning: its kind (`agent code error, recovered` · `platform error, recovered` · `fixture problem`), what happened in one line, the attempt count, and the trace link. Never use ⚠️ here: that icon means AUTH_EXPIRED.
+
+```
+✅ **WFB — PASS (1 warning)**
+
+Workflow Builder explained the automation, added the node and removed it. Nothing else changed.
+
+**What ran**
+1. Fixture from template: API trigger, Groovy `step one`, 1 s Delay, Respond 200 — 20 s
+2. Explain: trigger and all nodes named in order — 14 s
+3. Detail question: 1 second, `step one` runs first — 8 s
+4. Add in a fresh chat: Groovy `return "sanity node ok"` after the Delay — 26 s
+5. Remove: definition back to the snapshot — 14 s
+
+**Warnings**
+• Agent code error, recovered: first compile rejected (`UAC4020`), the retry in the same trace saved correctly — 1 of 2 allowed attempts · [trace](https://…)
+
+**Evidence** [Part B trace](https://…) · 02:44 IST
 
 ---
 ```
@@ -225,6 +247,7 @@ Verdict wording, pick one:
 - `deployment-suspect — <why: new signature / touches deployed component / matches SB error>`
 - `pre-existing — same error seen before deploy (<link>)`
 - `triggered by this sanity run — <check id>, counted against that check`
+- `triggered by this sanity run, recovered — <check id>: the agent retried the call and it succeeded; a warning on that check, not counted against it`
 - `root cause TBD — next check: <what>`
 
 ## Progress (only when the user asks, or after a resume)
@@ -233,7 +256,7 @@ Verdict wording, pick one:
 
 ## Final (last reply; mention on-call only on ❌)
 
-`sanity_state.py render --final` (it lists retained assets with expiry), then two lines:
+`sanity_state.py render --final` (it lists retained assets with expiry, and the warnings: the headline reads `✅ SANITY PASSED — <env> · N warning(s)` when every check passed with warnings), then two lines:
 
 ```
 **Cleanup** deleted (passing checks): dataset, 2 test cases, experiment · retained (failing checks): listed above · not deleted: none

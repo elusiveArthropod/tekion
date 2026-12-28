@@ -79,8 +79,8 @@ Every agent-driven check also runs the parallel session-trace monitor described 
 Each agent prompt must contain, verbatim: the base URL, the cookie file path (and the token file path if one was needed), the scratchpad output dir, the results channel id and thread ts, the state file path, the check id, and the full procedure for that check copied from `references/checks.md` (the agent cannot see this conversation). Tell it to:
 
 1. Run the procedure, using `scripts/ua_probe.mjs` for browser steps and `scripts/ua_api.sh` for API calls, both with the cookie file (`scripts/ua_api_hdr.sh` with the token file only if the verification step fell back to it; `references/platform-api.md` has the verified calls).
-2. Decide PASS / FAIL / AUTH_EXPIRED / SKIPPED strictly by the criteria.
-3. Update the state file (`sanity_state.py ... set <check> <status> "<note>" --evidence <url>`).
+2. Decide PASS / FAIL / AUTH_EXPIRED / SKIPPED strictly by the criteria, applying the recovered-tool-error rule in the common rules: a tool error the agent recovered from is a warning, not a FAIL.
+3. Update the state file (`sanity_state.py ... set <check> <status> "<note>" --evidence <url>`), and record each warning with `sanity_state.py ... warn <check> "<kind>: <what happened> · <trace url>"`.
 4. Post its result as a thread reply using the format in `references/slack-templates.md`: headline, one verdict sentence, **What ran** as a numbered list (or a step table when the steps share a shape), **Verified** bullets, evidence line, `---`. Never one paragraph. Screenshot uploaded on FAIL.
 5. Return a short report: status, note, evidence paths, anything it created and whether it was deleted, and any selector or API detail it had to discover (so it can be recorded in `references/platform-api.md`).
 
@@ -90,7 +90,7 @@ Mark each check RUNNING in the state file as you launch it.
 
 The alert channel is fed by an automation that posts failed runs **every 5 minutes**, so a failure caused by a product check shows up to 5 minutes after it happened. Right after launching, do the first ALERTS tick (procedure in `references/checks.md`), then call `ScheduleWakeup` with `delaySeconds` 300 and the prompt `continue tekion-sanity loop`. On every wakeup:
 
-1. Read `slack_read_channel` on the alert channel, messages with ts newer than `alert_since` and newer than the last one already recorded. For each **new** failed-run alert: open its thread, open the run link with `ua_probe.mjs`, extract the failing node and the error text, find the parent (which agent, knowledge base, application or connector the node belongs to), and judge whether it is plausibly caused by the deployment (new error signature, started after deploy time, touches the deployed component) or pre-existing noise. Post one thread reply per new failure in the results thread, format in the templates file, and append it to `state.json` under `alerts` as `{"ts": <slack ts>, "name": <automation>, "classification": "deployment-suspect" | "pre-existing" | "sanity-triggered" | "tbd"}` so the final post can count them. Do not re-report an alert already recorded.
+1. Read `slack_read_channel` on the alert channel, messages with ts newer than `alert_since` and newer than the last one already recorded. For each **new** failed-run alert: open its thread, open the run link with `ua_probe.mjs`, extract the failing node and the error text, find the parent (which agent, knowledge base, application or connector the node belongs to), and judge whether it is plausibly caused by the deployment (new error signature, started after deploy time, touches the deployed component) or pre-existing noise. Post one thread reply per new failure in the results thread, format in the templates file, and append it to `state.json` under `alerts` as `{"ts": <slack ts>, "name": <automation>, "classification": "deployment-suspect" | "pre-existing" | "sanity-triggered" | "sanity-triggered-recovered" | "tbd"}` (`sanity-triggered-recovered` = a tool call this run's agent retried successfully; it becomes a warning on that check with `sanity_state.py ... warn`, not a FAIL) so the final post can count them. Do not re-report an alert already recorded.
 2. SB phase 2: poll the build session; when it is complete or past budget, launch the phase 3 agent (functional check, classification, cleanup). When phase 3 reports PASS, launch the `SB-APP` agent (publish, application user, login through the app URL); on any other SB outcome set `SB-APP` to SKIPPED with "solution not built" and post that.
 3. Budgets: compare each RUNNING check's start time with its budget in `references/checks.md`. A check past its budget whose agent has not reported is NOT_COMPLETED: set it, post the ⏱️ reply naming the limit and the pending step, and do not wait for the agent. An agent that reports later cannot flip a NOT_COMPLETED back to PASS; its findings go into a follow-up reply.
 4. If a subagent finished (its result arrived), make sure its Slack post exists; if the agent crashed without posting, post the FAIL yourself with its error.
@@ -116,6 +116,7 @@ Then `sanity_state.py ... render --final`, post it as the last thread reply (eac
 ## Reading the verdict
 
 - ✅ all checks PASS and no new deployment-related alert: team goes to sleep.
+- ✅ with warnings (`SANITY PASSED — <env> · N warning(s)`): every check passed, but some agent tool calls failed and were recovered, or a fixture needed a fix. Not a deploy blocker; each warning names its trace so it can be ticketed if it repeats.
 - ❌ any check FAIL: the on-call person reads the evidence and decides on rollback. This skill recommends, never rolls back.
 - ⚠️ AUTH_EXPIRED on some checks: not a platform verdict. Resume with a new cookie; after 15 min without one the check is posted as ⏱️ NOT_COMPLETED.
 - 🛠️ SETUP_FAILED: the check's own fixture could not be built correctly; not a product verdict. The fixture is kept for debugging.
@@ -124,7 +125,7 @@ Then `sanity_state.py ... render --final`, post it as the last thread reply (eac
 
 ## Traps
 
-- A Solution Builder session that "completes" with error events in its trace is a FAIL, not a pass. Read the session, not the status badge.
+- A Solution Builder session that "completes" with error events in its trace is a FAIL, not a pass, unless every error meets the recovered-tool-error rule (same tool succeeds later in the same trace, at most 2 failures, end state verified), in which case it is a PASS with warnings. Read the session, not the status badge, in both directions: a recovered retry can leave the root badge at Error.
 - Background tabs and long builds: give `ua_probe.mjs` a `--timeout-ms` matching the budget in the checks file, not the default.
 - `ua_probe.mjs` exit 2 is AUTH_EXPIRED, exit 3 is a navigation or action failure; the JSON is printed in every case. Read `visibleText`, `apiErrors` and `consoleErrors` before deciding.
 - The FDE answers come from an LLM. Judge them against the acceptance terms in the checks file, not against your own opinion of a good answer.
